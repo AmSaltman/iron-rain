@@ -2,6 +2,8 @@
 
 A rerunnable simulation of a crewed Earth–Mars mission through galactic cosmic rays (GCR, including the iron nuclei made in supernovae) and solar storms. It asks one question: does the crew die, lose an organ, or get cancer?
 
+**Live:** https://iron-rain-nine.vercel.app (every push to `main` redeploys it)
+
 ## Run it
 
 | What | How |
