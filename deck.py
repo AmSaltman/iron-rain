@@ -3,15 +3,16 @@
 
 Numbers come from the model itself (sim-core.js, run through node, one process; the cruise-shield tables take
 about 8 s for each of the four materials); screenshots of the app are read from deck-shots/. The Slides view in index.html shows the same deck live.
-Needs python-pptx and Pillow. Fonts: Michroma (headings), Inter (body), JetBrains Mono (numbers); viewers
-without them installed get a substitute.
+Needs python-pptx and Pillow. Look follows the app: charcoal drafting grid, gold for emphasis, square hairline panels.
+Fonts: Barlow (labels, body, small numbers) and Barlow Light (titles, numbers 18 pt and up), free from Google Fonts;
+viewers without them installed get a substitute sans.
 """
 import io
 import json
 import os
 import subprocess
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData, XyChartData
 from pptx.dml.color import RGBColor
@@ -25,9 +26,10 @@ from lxml import etree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'iron-rain-deck.pptx')
-HEAD, BODY, MONO = 'Michroma', 'Inter', 'JetBrains Mono'
-BG, INK, INK2, MUTE, DIM = '050506', 'F7F7F7', 'CDCDCD', '999999', '6D6D6D'
-GREEN, AMBER, RED, MARS, FE, ICE = '4FE0A2', 'FFB84D', 'FF5F66', 'FF8A5C', 'FF8A3D', 'E0E0E0'
+HEAD, BODY, MONO = 'Barlow', 'Barlow', 'Barlow'   # HEAD: spaced-capital labels; MONO: figures
+TITLE, NUM = 'Barlow Light', 'Barlow Light'       # slide titles; figures set at 18 pt and up
+BG, INK, INK2, MUTE, DIM = '1B1B1C', 'EBEBEB', 'A6A6A6', '8A8A8A', '6F6F6F'
+GREEN, AMBER, RED, MARS, FE, ICE = '7FD49B', 'F2B233', 'FF8A80', 'EE7B6B', 'F08A4B', 'EBEBEB'
 W, H, M = 13.333, 7.5, 0.6
 
 # ---------- numbers from the model ----------
@@ -114,21 +116,19 @@ def rgb(h):
 
 
 def background_image():
-    """Near-black sky with a faint warm glow and sparse stars, like the app's backdrop."""
-    w, h = 1920, 1080
-    img = Image.new('RGB', (w, h), (5, 5, 6))
-    glow = Image.new('L', (w, h), 0)
-    ImageDraw.Draw(glow).ellipse((1180, -520, 2500, 640), fill=60)
-    glow = glow.filter(ImageFilter.GaussianBlur(260))
-    img.paste(Image.new('RGB', (w, h), (120, 62, 24)), (0, 0), glow)
-    d, seed = ImageDraw.Draw(img), 7
-    for _ in range(170):
-        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
-        x, y = seed % w, (seed >> 11) % h
-        v = 50 + (seed >> 5) % 90
-        d.point((x, y), fill=(v, v, v))
+    """Charcoal drafting sheet, as in the app: a faint 24-column grid with a small cross at every fourth line."""
+    w, h, c = 1920, 1080, 80
+    img = Image.new('RGB', (w, h), (27, 27, 28))
+    d = ImageDraw.Draw(img)
+    for x in range(0, w, c):
+        d.line((x, 0, x, h), fill=(34, 34, 35))
+    for y in range(0, h, c):
+        d.line((0, y, w, y), fill=(34, 34, 35))
+    for x in range(0, w + 1, 4 * c):
+        for y in range(0, h + 1, 4 * c):
+            d.line((x - 10, y, x + 10, y), fill=(77, 77, 78)); d.line((x, y - 10, x, y + 10), fill=(77, 77, 78))
     buf = io.BytesIO()
-    img.save(buf, 'JPEG', quality=80, optimize=True)
+    img.save(buf, 'PNG', optimize=True)
     buf.seek(0)
     return buf
 
@@ -154,9 +154,8 @@ def alpha(shape_fill_parent, val):
         a.set('val', str(int(val * 100000)))
 
 
-def panel(slide, x, y, w, h, fill='0B0B0E', fa=0.72, line='FFFFFF', la=0.10, r=0.16):
-    s = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    s.adjustments[0] = r / min(w, h)
+def panel(slide, x, y, w, h, fill='1B1B1C', fa=0.6, line='FFFFFF', la=0.2):
+    s = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
     s.fill.solid(); s.fill.fore_color.rgb = rgb(fill)
     alpha(s._element.spPr.find(qn('a:solidFill')), fa)
     if line:
@@ -204,9 +203,11 @@ def text(slide, x, y, w, h, content, size=14, font=BODY, color=INK, align='l', a
             r.text = t
             fz = r.font
             fz.size = Pt(o.get('size', size)); fz.name = o.get('font', font); fz.bold = o.get('bold', bold)
+            if fz.name == MONO and o.get('size', size) >= 18:
+                fz.name = NUM   # large figures are set light, as in the app
             fz.color.rgb = rgb(o.get('color', color))
-            # pitch/family hint so a viewer without the font substitutes a sans (or monospace), not a serif
-            r._r.get_or_add_rPr().find(qn('a:latin')).set('pitchFamily', '49' if fz.name == MONO else '34')
+            # pitch/family hint so a viewer without the font substitutes a sans, not a serif
+            r._r.get_or_add_rPr().find(qn('a:latin')).set('pitchFamily', '34')
             if o.get('sup'):
                 r._r.get_or_add_rPr().set('baseline', '30000')
             sp = o.get('spc', spc)
@@ -218,12 +219,8 @@ def text(slide, x, y, w, h, content, size=14, font=BODY, color=INK, align='l', a
 def picture(slide, buf, x, y, w, h, alt):
     pic = slide.shapes.add_picture(buf, Inches(x), Inches(y), Inches(w), Inches(h))
     pic._element.nvPicPr.cNvPr.set('descr', alt)
-    geom = pic._element.spPr.find(qn('a:prstGeom'))
-    geom.set('prst', 'roundRect')
-    av = geom.find(qn('a:avLst'))
-    gd = etree.SubElement(av, qn('a:gd')); gd.set('name', 'adj'); gd.set('fmla', 'val %d' % int(50000 * 0.14 / min(w, h)))
     pic.line.color.rgb = rgb('FFFFFF'); pic.line.width = Pt(0.75)
-    alpha(pic._element.spPr.find(qn('a:ln')), 0.14)
+    alpha(pic._element.spPr.find(qn('a:ln')), 0.2)
     return pic
 
 
@@ -239,8 +236,8 @@ def new_slide(eyebrow, title, notes, title_size=26):
     if eyebrow:
         text(s, M, 0.5, 9, 0.25, eyebrow.upper(), size=9.5, font=HEAD, color=INK2, spc=2.2)
     if title:
-        text(s, M, 0.82, W - 2 * M, 0.75, title, size=title_size, font=HEAD, color=INK, spc=0.3)
-    text(s, W - M - 4, H - 0.42, 4, 0.2, f'IRON RAIN  ·  {_n[0]:02d} / {TOTAL}', size=8, font=MONO, color=DIM, align='r', spc=1.2)
+        text(s, M, 0.82, W - 2 * M, 0.75, title, size=round(title_size * 1.08), font=TITLE, color=INK)
+    text(s, W - M - 4, H - 0.42, 4, 0.2, f'IRON RAIN  ·  {_n[0]:02d} / {TOTAL}', size=8, font=HEAD, color=MUTE, align='r', spc=2)
     s.notes_slide.notes_text_frame.text = notes
     return s
 
@@ -267,11 +264,11 @@ def quiet_axes(ch, grid=True, val_visible=True):
     va, ca = ch.value_axis, ch.category_axis
     va.has_major_gridlines = grid
     if grid:
-        va.major_gridlines.format.line.color.rgb = rgb('2A2A2E'); va.major_gridlines.format.line.width = Pt(0.5)
+        va.major_gridlines.format.line.color.rgb = rgb('323233'); va.major_gridlines.format.line.width = Pt(0.5)
     va.format.line.fill.background()
     va.visible = val_visible
     va.tick_labels.font.color.rgb = rgb(MUTE); va.tick_labels.font.size = Pt(10); va.tick_labels.font.name = MONO
-    ca.format.line.color.rgb = rgb('3A3A3E')
+    ca.format.line.color.rgb = rgb('494949')
     ca.tick_labels.font.color.rgb = rgb(INK2); ca.tick_labels.font.size = Pt(11)
     ca.has_major_gridlines = False
 
@@ -286,7 +283,7 @@ s = new_slide(None, None, 'Iron Rain is a rerunnable simulation of a crewed roun
               'The question is simple: does the crew die, lose an organ, or get cancer? This deck walks through the model and the answer '
               f'for the default mission: {f0(N["E"])} mSv, no acute deaths, no organ failure, and a cancer risk that is small but not zero.')
 text(s, M, 0.95, 6.1, 0.3, 'RADIATION MISSION SIMULATOR', size=9.5, font=HEAD, color=INK2, spc=2.2)
-text(s, M, 1.45, 6.2, 1.1, 'IRON RAIN', size=46, font=HEAD, color=INK, spc=6)
+text(s, M, 1.45, 6.2, 1.1, 'IRON RAIN', size=48, font=TITLE, color=INK, spc=7.5)
 text(s, M, 2.75, 5.6, 1.3, 'Can a crew fly to Mars and back through the galaxy’s cosmic rays, and come home healthy?',
      size=19, color=INK2, line=1.15)
 for i, (b, l, c) in enumerate([(f'{f0(N["E"])} mSv', 'effective dose,\n960-day mission', INK),
@@ -327,7 +324,7 @@ s = new_slide('02 · The radiation', 'Every nucleus from hydrogen to nickel',
               'Cosmic rays are mostly protons and helium, but every element up to nickel is there, and the model carries all 28 one by one '
               'with Mewaldt’s measured abundances. Iron is the one that matters for the hypothesis: rare, but each track ionises 676 times more '
               'densely than a proton. Solar storms add protons and 20 heavier ions at the average composition of large events.')
-buf, ar = shot('ions', (25, 300, 895, 805))
+buf, ar = shot('ions', (25, 305, 885, 840))
 pw = 7.2
 picture(s, buf, M, 1.95, pw, pw / ar, 'Particles view: a periodic table from hydrogen to nickel coloured by biological dose, with iron selected, and a bar showing which particles deliver the dose.')
 text(s, M, 1.95 + pw / ar + 0.12, pw, 0.25, 'Particles view: periodic table, biological dose per element', size=10, color=DIM)
@@ -356,7 +353,7 @@ for i, (t, b) in enumerate(steps):
     text(s, x, 1.95, 0.42, 0.42, str(i + 1), size=12, font=MONO, color=INK, align='c', anchor='m')
     if i < 4:
         ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x + 0.52), Inches(2.16), Inches(x + sw_ - 0.1), Inches(2.16))
-        ln.line.color.rgb = rgb('3A3A3E'); ln.line.width = Pt(1)
+        ln.line.color.rgb = rgb('494949'); ln.line.width = Pt(1)
     text(s, x, 2.52, sw_ - 0.15, 0.3, t, size=14, bold=True)
     text(s, x, 2.85, sw_ - 0.25, 0.5, b, size=12, color=MUTE, line=1.1)
 # validation table
@@ -378,7 +375,7 @@ for i, (a, b, c, d, col) in enumerate(rowsv):
     text(s, x0 + cols[0], y, cols[1], 0.4, b, size=12, font=MONO)
     text(s, x0 + cols[0] + cols[1], y, cols[2], 0.4, c, size=12, font=MONO)
     text(s, x0 + sum(cols[:3]), y, cols[3], 0.4, d, size=12, font=MONO, color=col)
-buf, ar = shot('paper', (150, 140, 1090, 700))
+buf, ar = shot('paper', (145, 135, 1095, 700))
 ph_ = 2.95
 picture(s, buf, 8.0, ty, ph_ * ar, ph_, 'Paper view: a research-paper write-up with the abstract and a table of what is calculated, fitted and assumed.')
 text(s, 8.0, ty + ph_ + 0.1, 4.8, 0.25, 'Paper view: 30 equations, each solved live', size=10, color=DIM)
@@ -393,7 +390,7 @@ x, bw, by = M, W - 2 * M, 2.35
 labels = [('OUT', 'Outbound cruise'), ('MARS SURFACE', 'Mars surface'), ('BACK', 'Return cruise')]
 for i, d in enumerate(N['tof']):
     w_ = bw * d / tot
-    rect(s, x + 0.03, by, w_ - 0.06, 0.62, MARS if i == 1 else 'FFFFFF', 0.5 if i == 1 else 0.14, MSO_SHAPE.ROUNDED_RECTANGLE).adjustments[0] = 0.2
+    rect(s, x + 0.03, by, w_ - 0.06, 0.62, MARS if i == 1 else 'FFFFFF', 0.5 if i == 1 else 0.14)
     text(s, x + 0.2, by + 0.15, w_ - 0.3, 0.35, f'{labels[i][0]} · {d} d', size=9.5, font=HEAD, color=INK, spc=1.5, anchor='m')
     rate = N['phase'][i] / d
     text(s, x + 0.2, by + 0.85, w_ - 0.3, 0.5, f'{f0(N["phase"][i])} mSv', size=24, font=MONO, color=INK)
@@ -420,8 +417,8 @@ text(s, M + 0.35, 2.2, 5, 0.3, 'EFFECTIVE DOSE, PER CREW MEMBER', size=9, font=H
 text(s, M + 0.35, 2.55, 5, 1.4, [[(f0(N['E']), {'size': 80, 'font': MONO}), ('  mSv', {'size': 18, 'color': INK2})]])
 scale = max(600, N['E']) * 1.12
 bx, bwid, byy = M + 0.35, 4.9, 4.35
-rect(s, bx, byy, bwid, 0.14, 'FFFFFF', 0.10, MSO_SHAPE.ROUNDED_RECTANGLE)
-rect(s, bx, byy, bwid * 600 / scale, 0.14, 'F4F4F4', 1, MSO_SHAPE.ROUNDED_RECTANGLE)
+rect(s, bx, byy, bwid, 0.14, 'FFFFFF', 0.10)
+rect(s, bx, byy, bwid * 600 / scale, 0.14, INK, 1)
 rect(s, bx + bwid * 600 / scale, byy, bwid * (N['E'] - 600) / scale, 0.14, RED, 1)
 rect(s, bx + bwid * 600 / scale - 0.01, byy - 0.18, 0.025, 0.5, RED)
 text(s, bx + bwid * 600 / scale - 1.5, byy + 0.42, 3, 0.3, 'NASA career limit 600', size=10, font=MONO, color=RED, align='c')
@@ -455,7 +452,7 @@ pl = ch.plots[0]; pl.gap_width = 55
 pl.has_data_labels = True
 dl = pl.data_labels; dl.number_format = '0'; dl.number_format_is_linked = False; dl.position = XL_LABEL_POSITION.OUTSIDE_END
 dl.font.size = Pt(11); dl.font.name = MONO; dl.font.color.rgb = rgb(INK)
-cols_ = ['E6E6E6', 'A8A8A8', 'A8A8A8', '8A8A8A', '8A8A8A', '8A8A8A', FE]
+cols_ = ['EBEBEB', 'A8A8A8', 'A8A8A8', '8A8A8A', '8A8A8A', '8A8A8A', FE]
 for i, c in enumerate(cols_):
     pt = pl.series[0].points[i]; pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(c)
 text(s, M, 6.72, 7.6, 0.3, f'Effective dose by source, mSv per crew member, whole mission (total {f0(N["E"])})', size=10, color=DIM)
@@ -594,7 +591,7 @@ for i, (lab, k, mine) in enumerate([('Cancer', 'cancer', L['c']), ('Circulatory'
     text(s, tx + 0.3 + sum(cols[:2]), y, cols[2], 0.4, f'{C13["female"][k]:.2f}', size=13, font=MONO)
     text(s, tx + 0.3 + sum(cols[:3]), y, cols[3], 0.4, f'{100 * mine:.2f}', size=13, font=MONO, color=AMBER)
 text(s, tx, ty + 2.62, tw_, 0.3, 'NASA: Cucinotta et al. 2013, 940-day Mars mission, 45-year-old never-smokers', size=10, color=DIM)
-buf, ar = shot('late2', (430, 148, 1195, 278))
+buf, ar = shot('late2', (427, 150, 1202, 290))
 picture(s, buf, tx, 5.05, tw_, tw_ / ar, 'Long-term view: heart attack card, relative risk ×1.048, and stroke card, relative risk ×1.100, each with its formula solved.')
 text(s, tx, 5.05 + tw_ / ar + 0.1, tw_, 0.25, 'Long-term view: each risk with its formula solved', size=10, color=DIM)
 
@@ -668,7 +665,7 @@ for yy in (oy, oy + iw + SIDE * sc_):
     for k in range(1, int(LONG)):  # one bag per metre
         rect(s, ox + k * sc_ - 0.008, yy, 0.016, iw, BG, 0.9)
 mod = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(ox), Inches(oy + iw), Inches(LONG * sc_), Inches(SIDE * sc_))
-mod.fill.solid(); mod.fill.fore_color.rgb = rgb('16161A'); mod.line.color.rgb = rgb(INK2); mod.line.width = Pt(1); mod.shadow.inherit = False
+mod.fill.solid(); mod.fill.fore_color.rgb = rgb(BG); mod.line.color.rgb = rgb(INK2); mod.line.width = Pt(1); mod.shadow.inherit = False
 for xx in (ox, ox + LONG * sc_):
     ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(xx), Inches(oy + iw), Inches(xx), Inches(oy + iw + SIDE * sc_))
     ln.line.color.rgb = rgb(RED); ln.line.width = Pt(2); ln.line.dash_style = MSO_LINE_DASH_STYLE.DASH
@@ -679,7 +676,7 @@ text(s, ex, 2.05, 3, 0.3, f'END VIEW · {SIDE:g} m', size=9, font=HEAD, color=MU
 side = SIDE * sc_
 rect(s, ex, oy, side + 2 * iw, side + 2 * iw, ICE, 0.55)
 mod = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(ex + iw), Inches(oy + iw), Inches(side), Inches(side))
-mod.fill.solid(); mod.fill.fore_color.rgb = rgb('16161A'); mod.line.color.rgb = rgb(INK2); mod.line.width = Pt(1); mod.shadow.inherit = False
+mod.fill.solid(); mod.fill.fore_color.rgb = rgb(BG); mod.line.color.rgb = rgb(INK2); mod.line.width = Pt(1); mod.shadow.inherit = False
 text(s, ex, oy + side + 2 * iw + 0.12, side + 2 * iw, 0.45, [f'{R75["t"]:.1f} m of regolith', f'or {I75["t"]:.1f} m of ice'], size=11, color=MUTE, align='c', line=1.1)
 text(s, M + 0.35, 5.6, 6.3, 0.9, f'Open end caps: {pc(OPEN, 0)} of the sky seen from the centre.\nNo shield: {f0(N["E"])} mSv. The bags act in flight only, not on Mars.',
      size=13, color=INK2, line=1.2)
@@ -776,7 +773,7 @@ s = new_slide('15 · Cassettes', 'Regolith cassettes: how they would be built',
               'demonstrated rate. Sealing, strapping, keep-clear zones and assembly are our own reasoning with no source. The one result here that does come from the model: '
               f'leaving the bags in Mars orbit makes the return cruise unshielded, and the mission dose is {f0(SH["left75"])} mSv instead of {f0(R75["E"])}. '
               'The fuel cost of carrying the bags is not modelled.', title_size=24)
-panel(s, W - M - 4.9, 0.4, 4.9, 0.36, r=0.12)
+panel(s, W - M - 4.9, 0.4, 4.9, 0.36)
 dot(s, W - M - 4.67, 0.58, 0.11, AMBER)
 text(s, W - M - 4.5, 0.4, 4.4, 0.36, 'DESIGN REASONING, NOT SIMULATED', size=8.5, font=HEAD, color=AMBER, spc=1.4, anchor='m')
 cas = [('Bag and fabric', f'A flat bag, 1 × 1 m, filled {R75["t"]:.1f} m deep: {f0(BAG_KG)} kg each, about {BAGS} for the four long walls. '
