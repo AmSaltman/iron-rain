@@ -14,17 +14,17 @@ console.log('\n-- reference physics --');
 const tw = P.tables('water'), at = (arr, t) => { let k = 0; while (P.T[k + 1] < t) k++; const u = (t - P.T[k]) / (P.T[k + 1] - P.T[k]); return arr[k] + u * (arr[k + 1] - arr[k]); };
 check('proton range in water @100 MeV (g/cm2; PSTAR 7.72)', at(tw.R[0], 100), 7.3, 8.1);
 check('proton range in water @1 GeV (g/cm2; PSTAR 325)', at(tw.R[0], 1000), 300, 345);
-check('Fe LET in water @1 GeV/n (keV/um; ~150)', 0.1 * P.stopping(Fe, S.MATERIALS.water, 1000), 138, 162);
-check('Fe interaction length in polyethylene (g/cm2; ~8)', P.lambda(Fe, S.MATERIALS.polyethylene), 6.5, 10);
+check('Fe LET in water @1 GeV/n (keV/um; sanity range, no source)', 0.1 * P.stopping(Fe, S.MATERIALS.water, 1000), 138, 162);
+check('Fe interaction length in polyethylene (g/cm2; sanity range, no source)', P.lambda(Fe, S.MATERIALS.polyethylene), 6.5, 10);
 
-console.log('\n-- MSL/RAD cruise (Zeitlin 2013, Guo 2015: ~0.47 mGy/d, ~1.8 mSv/d, shielding 30% <5, 50% 8-10, 20% >20 g/cm2) --');
+console.log('\n-- MSL/RAD cruise (Hassler 2014 Table 1: 0.48 mGy/d, 1.84 mSv/d at ~635 MV; Zeitlin 2013 supplement: shielding 30% <5, 50% 8-10, 20% >=20 g/cm2) --');
 const cal = P.calibration();
 console.log(`      primaries + fragments alone: ${cal.rawD.toFixed(3)} mGy/d, ${cal.rawH.toFixed(3)} mSv/d -> secondary closure fitted: cD=${cal.cD.toFixed(2)}, cH=${cal.cH.toFixed(2)}`);
 check('primaries explain this share of measured dose eq.', cal.rawH / S.RAD_CRUISE.doseEq, 0.3, 1);
 const radMix = (phi) => { let d = 0; for (const [w, x] of S.RAD_CRUISE.mix) { const t = P.applyCal(P.tally(P.march(P.gcrSpectrum(phi), 'aluminum', x)), true); d += w * (t[f.DL] + t[f.DH]); } return d * DAY * 1e3; };
-check('dose-rate ratio phi 800 / phi 550 (Guo 2015 fit: 0.79)', radMix(800) / radMix(550), 0.63, 0.95, 'not fitted');
+check('dose-rate ratio phi 800 / phi 550 (0.79 from the detector-E fit of Guo 2015, 0.76 from detector B; our arithmetic)', radMix(800) / radMix(550), 0.63, 0.95, 'not fitted');
 
-console.log('\n-- cell-nucleus hits per year, solar min, 4 g/cm2 Al + 5 g/cm2 tissue (Curtis & Letaw 1989) --');
+console.log('\n-- cell-nucleus hits per year, solar min, 4 g/cm2 Al + 5 g/cm2 tissue (Curtis & Letaw 1989: chance of at least one hit a year 0.49, 0.10, 0.016, 0.0099, turned into mean hits) --');
 const F = P.gcrSpectrum(400);
 P.march(F, 'aluminum', 4); P.march(F, 'water', 5);
 const t = P.tally(F), perYear = (g) => t[f.FLU + g] * DAY * 365.25 * 100e-8;
@@ -48,12 +48,12 @@ const eq = (phi) => { const x = P.organTallies(P.gcrSpectrum(phi), [['aluminum',
 check('marrow dose-eq ratio, phi 1000 / phi 400', eq(1000) / eq(400), 0.3, 0.8);
 const depth = (x) => { const t = P.applyCal(P.tally(P.march(P.gcrSpectrum(400), 'aluminum', x)), true); return t[f.HL] + t[f.HH]; };
 check('dose-eq behind 20 vs 5 g/cm2 Al (shielding barely helps)', depth(20) / depth(5), 0.6, 1.1);
-check('free-space dose eq. at solar min (mSv/day; lit. ~3.3)', depth(0) * DAY * 1e3, 2.3, 4.3);
+check('free-space dose eq. at solar min (mSv/day; sanity range, no source)', depth(0) * DAY * 1e3, 2.3, 4.3);
 
 console.log('\n-- solar storm like August 1972 (>30 MeV fluence 5e9/cm2, R0 65 MV) --');
 const sep = (x, ions) => P.organTallies(P.sepSpectrum(65, ions), [['aluminum', x]], false).map((o) => (o[f.DL] + o[f.DH]) * 5e9);
-check('marrow dose behind 5 g/cm2 Al (Gy; literature ~0.3-0.5)', sep(5)[2], 0.15, 0.8);
-check('skin dose behind 1 g/cm2 Al (Gy; literature ~10-30)', sep(1)[0], 4, 60);
+check('marrow dose behind 5 g/cm2 Al (Gy; ~0.5 to blood-forming organs, Wilson et al., NTRS 20040100724)', sep(5)[2], 0.15, 0.8);
+check('skin dose behind 1 g/cm2 Al (Gy; sanity range, no source)', sep(1)[0], 4, 60);
 check('marrow dose behind 20 g/cm2 Al (Gy; shelter, <0.1)', sep(20)[2], 0.005, 0.1);
 check('helium + heavy ions add this much to the marrow dose', sep(5)[2] / sep(5, 0)[2] - 1, 0.05, 0.25, 'He/H = 0.036 by number, Z2 = 4');
 check('...and to the skin dose behind 1 g/cm2', sep(1)[0] / sep(1, 0)[0] - 1, 0.05, 0.4);
@@ -66,7 +66,7 @@ check('outbound departure v-infinity (km/s)', m.out.vinfDep, 2.5, 6);
 
 console.log('\n-- default mission --');
 const run = S.simulate(S.DEFAULTS, env, S.DEFAULTS.seed, true);
-check('mission effective dose (mSv; literature ~0.6-1.2 Sv)', run.effMSv, 350, 1500);
+check('mission effective dose (mSv; sanity range, no source)', run.effMSv, 350, 1500);
 check('crew deaths from acute radiation syndrome', run.deaths, 0, 0);
 check('worst organ, fraction of failure dose', Math.max(...run.organs.map((o) => o.failFrac)), 0, 0.5);
 const last = run.nDays, NS = S.SPECIES.length;
@@ -93,6 +93,36 @@ check('heart Gy-Eq, median', late.heart.p50, 0.3, 0.8);
 check('P(lens above 0.5 Gy cataract threshold), Gy-Eq', late.pCataract, 0.05, 0.8);
 check('mean life lost per crew member (years; ~0.74)', late.yll.mean, 0.3, 1.5);
 check('lottery adds to one', late.lottery.none + late.lottery.cancer + late.lottery.circ + late.lottery.acute, 0.999, 1.001);
+
+// ---------- cruise shield (lunar ice / regolith tethered outside the module) ----------
+console.log('\n-- cruise shield --');
+{
+  const mk = (o) => { const p = Object.assign({}, S.DEFAULTS, o), e = S.buildEnvironment(p); return { p, e, r: S.simulate(p, e, p.seed, false) }; };
+  const base = mk({}), ice = mk({ cruiseShield: 'ice', cruiseShieldThickness: 100 }), reg = mk({ cruiseShield: 'regolith', cruiseShieldThickness: 100 });
+  const thin = mk({ cruiseShield: 'regolith', cruiseShieldThickness: 1e-6 }), out = mk({ cruiseShield: 'regolith', cruiseShieldThickness: 100, cruiseShieldReturn: false });
+  const all = mk({ cruiseShield: 'regolith', cruiseShieldThickness: 100, cruiseShieldCover: 'all' });
+  const a = 4.5, d = 4.5, caps = (2 * 4 * Math.asin((a * a) / (a * a + 4 * d * d))) / (4 * Math.PI);
+  check('no shield: default mission unchanged, mSv (739.80)', base.r.effMSv, 739.7, 739.9);
+  check('vanishing shield reproduces no shield (ratio)', thin.r.effMSv / base.r.effMSv, 0.9995, 1.0005);
+  check('open end caps, share of sky (analytic 0.1282)', ice.e.shield.openSky / caps, 0.98, 1.02);
+  check('all six faces leave no open sky', all.e.shield.openSky, 0, 1e-9);
+  check('ice walls 100 g/cm2: mission mSv (431.5)', ice.r.effMSv, 429.5, 433.5);
+  check('ice walls 100 g/cm2: mass, t (ice.js: 201.1)', ice.e.shield.massT, 200.5, 201.7);
+  check('regolith vs ice at equal g/cm2 (regolith shields less)', reg.r.effMSv / ice.r.effMSv, 1.005, 1.15);
+  check('regolith is thinner than ice at equal g/cm2 (ratio 0.92/1.5)', reg.e.shield.thicknessM / ice.e.shield.thicknessM, 0.61, 0.62);
+  check('cassettes left at Mars: about half the benefit', (base.r.effMSv - out.r.effMSv) / (base.r.effMSv - reg.r.effMSv), 0.35, 0.65);
+  check('six faces beat four walls', all.r.effMSv / reg.r.effMSv, 0.7, 0.99);
+  // real lunar soil (Lunar Sourcebook Table 7.15) vs the pure-silica stand-in
+  const hi = S.MATERIALS.lunarHighland, ma = S.MATERIALS.lunarMare, sil = mk({ cruiseShield: 'silica', cruiseShieldThickness: 100 }), mare = mk({ cruiseShield: 'mare', cruiseShieldThickness: 100 });
+  const oWt = (m) => (100 * m.atoms.find((x) => x[0] === 16)[1] * 15.999) / m.M;
+  check('highland soil: oxygen, wt% (Korotev: 41-45% of lunar soil)', oWt(hi), 41, 46);
+  check('mare soil: oxygen, wt%', oWt(ma), 41, 46);
+  check('highland soil: mean atomic mass (SiO2 = 20.03)', hi.meanA, 20.5, 23);
+  check('real highland soil vs pure silica, mission dose ratio', reg.r.effMSv / sil.r.effMSv, 1.0, 1.03);
+  check('mare soil vs highland soil, mission dose ratio', mare.r.effMSv / reg.r.effMSv, 1.0, 1.03);
+  const ws = reg.e.shield.w.reduce((x, y) => x + y, 0);
+  check('direction weights add to one', ws, 0.999999, 1.000001);
+}
 
 console.log(failed ?`\n${failed} check(s) FAILED` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

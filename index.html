@@ -151,7 +151,7 @@ button.row:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
 .destStats small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-bottom:2px}
 .destStats b{font-weight:500;font-size:11px;white-space:nowrap}
 #cabin{display:block;width:100%;height:66px;border:1px solid var(--line);border-radius:14px;background:rgba(10,10,10,.4)}
-.cabinMeta{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:.1em;color:var(--mute);margin:6px 2px 9px}
+.cabinMeta{display:flex;flex-wrap:wrap;gap:3px 10px;justify-content:space-between;font-size:8.5px;letter-spacing:.1em;color:var(--mute);margin:6px 2px 9px}
 .crew{display:grid;gap:5px}
 .mate{display:flex;gap:10px;align-items:center;padding:2px 10px 2px 4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);min-width:0}
 .ringw{position:relative;width:30px;height:30px;flex:none}
@@ -262,12 +262,34 @@ table.data tr.sel td{background:rgba(208,208,208,.2)}
 .method{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
 .method h4{margin:0 0 6px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ice);font-weight:500}
 .method p{margin:0;color:var(--ink-2);font-size:12px;line-height:1.6}
+.cmpw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035)}
+table.cmp{width:100%;border-collapse:collapse;font-size:12px}
+table.cmp th{text-align:right;font-family:var(--mono);font-weight:500;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:11px 12px 9px;white-space:nowrap}
+table.cmp td{text-align:right;padding:9px 12px;border-top:1px solid rgba(234,234,234,.09);font-family:var(--mono);font-size:11.5px;white-space:nowrap;color:var(--ink)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp td:first-child{font-family:var(--sans);font-size:12.5px;white-space:normal;min-width:190px}
+table.cmp tbody tr{cursor:pointer;transition:background .15s}
+table.cmp tbody tr:hover{background:rgba(255,255,255,.05)}
+table.cmp tr.now{background:rgba(255,255,255,.09)}
+table.cmp tr.now td:first-child{box-shadow:inset 2px 0 0 var(--ink)}
+table.cmp button{all:unset;cursor:pointer;color:var(--ink);font-weight:500}
+table.cmp button:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:4px}
+table.cmp small{display:block;color:var(--mute);font-size:10.5px;font-weight:400;margin-top:2px}
+table.cmp .st{font-size:10px;letter-spacing:.08em}
+table.cmp td.ok{color:var(--green)}table.cmp td.warn{color:var(--amber)}table.cmp td.bad{color:var(--red)}
+table.cmp .st i{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px}
+.cmpNote{color:var(--mute);font-size:11.5px;line-height:1.55;margin:10px 0 0;max-width:96ch}
+.cmpAsk{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035);color:var(--ink-2);font-size:12px;line-height:1.5}
+.cmpAsk span{flex:1 1 260px;min-width:0}
+.busy{position:fixed;z-index:200;left:50%;bottom:24px;transform:translateX(-50%);box-sizing:border-box;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:18px;border:1px solid var(--line-2);background:rgba(14,14,17,.94);color:var(--ink);font-size:12.5px;line-height:1.4;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.55);opacity:0;visibility:hidden;pointer-events:none}
+.busy.on{opacity:1;visibility:visible}
 
 /* paper */
 .paperHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .paper{max-width:900px;margin:0 auto;font-size:13.5px;line-height:1.65;color:var(--ink-2)}
 .paper h1{font-family:var(--disp);font-weight:400;font-size:21px;line-height:1.35;color:var(--ink);margin:4px 0 10px}
 .paper .by{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.06em;margin-bottom:18px}
+.paper .by.au{font-family:var(--sans);font-size:13px;letter-spacing:0;color:var(--ink);margin-bottom:8px}
 .paper .abs{padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035)}
 .paper h3{font-family:var(--disp);font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--ink);margin:34px 0 8px}
 .paper h4{font-size:13.5px;font-weight:600;color:var(--ink);margin:20px 0 4px}
@@ -289,6 +311,8 @@ table.pt td{text-align:right;padding:4px 8px;border-bottom:1px solid rgba(255,25
 table.pt th:first-child,table.pt td:first-child{text-align:left}
 table.pt td.t{font-family:var(--sans);font-size:11.5px;white-space:normal;text-align:left;color:var(--ink-2);line-height:1.4}
 .cap{font-size:11px;color:var(--mute);margin:6px 0 0!important}
+.paper a{color:inherit;text-underline-offset:2px}
+.paper p .btn{margin-left:6px}
 .refs{font-size:11.5px;color:var(--mute)}
 
 /* long-term */
@@ -332,7 +356,7 @@ table.pt td.t{font-family:var(--sans);font-size:11.5px;white-space:normal;text-a
 
 @media print{
   html,body{background:#fff!important;overflow:visible!important}
-  #sky,.top,.side,.drawer,.paperHead .btn{display:none!important}
+  #sky,.top,.side,.drawer,.paperHead .btn,.paper .btn,.busy{display:none!important}
   .app{display:block;height:auto;min-height:0;padding:0}
   .main,.view{position:static;display:block}
   .view:not(#view-paper){display:none!important}
@@ -366,6 +390,10 @@ table.pt td.t{font-family:var(--sans);font-size:11.5px;white-space:normal;text-a
 .ctl .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px}
 .ctl .ctop .val{font-family:var(--mono);color:var(--ice);font-size:11.5px;white-space:nowrap}
 .ctl small{display:block;color:var(--mute);font-size:11px;margin-top:7px;line-height:1.4}
+.ctl .chead{font-family:var(--disp);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);padding-top:16px;border-top:1px solid var(--line)}
+.ctl .chead small{font-family:var(--sans);letter-spacing:0;text-transform:none}
+.ctl label.off{opacity:.42}
+.ctl label.off select,.ctl label.off input{cursor:not-allowed}
 .ctl .check{display:flex;gap:10px;align-items:center;font-size:12.5px;cursor:pointer}
 .ctl input[type=checkbox]{accent-color:var(--ice);width:15px;height:15px}
 select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:rgba(15,15,15,.7);border:1px solid var(--line-2);border-radius:10px;padding:6px 10px}
@@ -487,6 +515,10 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
   #daylabel{min-width:0}
   .sheet{padding:18px 14px}
   .claims{grid-template-columns:minmax(0,1fr)}
+  .ionBar .segw{flex-wrap:wrap;min-width:0;max-width:100%}
+  table.cmp th,table.cmp td{padding:8px 9px}
+  table.cmp td:first-child{min-width:132px}
+  .ionBar .seg{flex-wrap:wrap;flex:0 1 auto;border-radius:18px;max-width:100%}
   .cover td:first-child{width:auto}
   .facts,.late .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .life{grid-template-columns:minmax(0,1fr);padding:16px 14px}
@@ -630,6 +662,8 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
         <div class="scroll">
           <div class="claims" id="claims"></div>
           <div class="actions"><button class="btn primary" id="mcbtn">Re-fly 2,000 missions</button><span class="mono dim" id="mcout"></span></div>
+          <h3 class="sub">Ways to cut the dose</h3>
+          <div id="cmp"></div>
           <h3 class="sub">What is simulated</h3>
           <table class="cover"><tbody>
             <tr><td>Galactic cosmic rays, hydrogen to nickel</td><td class="ok">INCLUDED</td><td>All 28 elements carried one by one, each with its own measured abundance, charge, mass, energy spectrum, stopping power and nuclear cross-section.</td></tr>
@@ -637,7 +671,8 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
             <tr><td>Neutrons, pions, knocked-out protons, target fragments</td><td class="warn">FITTED</td><td>Not followed particle by particle. One build-up term, sized so the model reproduces the dose Curiosity measured in cruise.</td></tr>
             <tr><td>Solar-storm protons</td><td class="ok">INCLUDED</td><td>Random storms that follow the solar cycle, with sizes and spectra drawn from the JPL fluence model.</td></tr>
             <tr><td>Solar-storm helium and heavier ions</td><td class="ok">INCLUDED</td><td>Twenty elements at the average composition of large storms. Helium adds about 14% to a storm’s dose; the rest stop in the first centimetre of hull.</td></tr>
-            <tr><td>Elements heavier than nickel</td><td class="dim">LEFT OUT</td><td>Copper to uranium together are about 0.1% of the iron flux.</td></tr>
+            <tr><td>Cruise shield of lunar ice or lunar soil</td><td class="ok">OPTIONAL</td><td>Off by default. Bags outside the crew module during the cruises, averaged over 20,000 directions. Set it under Settings, Shielding. The propellant to carry the mass is not modelled.</td></tr>
+            <tr><td>Elements heavier than nickel</td><td class="dim">LEFT OUT</td><td>Copper to uranium together are about 0.2% of the iron flux: copper and zinc 0.13%, everything heavier about 0.1% (Mewaldt 1988).</td></tr>
             <tr><td>Cosmic-ray electrons, positrons, gamma rays</td><td class="dim">LEFT OUT</td><td>About 1% of the particle flux and sparsely ionising.</td></tr>
             <tr><td>Earth’s radiation belts</td><td class="dim">LEFT OUT</td><td>Crossed in hours on departure and return. Apollo crews received well under 1% of this mission’s dose there.</td></tr>
             <tr><td>Solar wind and anomalous cosmic rays</td><td class="dim">LEFT OUT</td><td>Too slow to get through the first millimetre of hull.</td></tr>
@@ -646,7 +681,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
           <h3 class="sub">How the numbers are made</h3>
           <div class="method">
             <div><h4>Physics</h4><p>Local interstellar spectrum for each element, bent by the Sun with the force-field approximation, then marched through hull, shelter, Mars air, regolith and tissue with Bethe stopping power, nuclear attenuation and projectile fragmentation.</p></div>
-            <div><h4>Anchors</h4><p>Element ratios come from the measured cosmic-ray composition. The model reproduces the Curtis &amp; Letaw cell-hit table for all six charge groups, is fitted to Curiosity’s cruise dose, and then predicts Curiosity’s Mars-surface dose to within 5% without fitting. Run <span class="mono">node check.js</span> to re-verify.</p></div>
+            <div><h4>Anchors</h4><p>Element ratios come from the measured cosmic-ray composition. The model reproduces the Curtis &amp; Letaw cell-hit table for all six charge groups, is fitted to Curiosity’s cruise dose, and then predicts Curiosity’s Mars-surface dose to within 10% without fitting (the measurement itself is ±19%). Run <span class="mono">node check.js</span> to re-verify.</p></div>
             <div><h4>Limits</h4><p>Organ thresholds, the 5%/Sv cancer coefficient and LD50 are population averages with wide error bars. Heavy-ion effects on brain and heart at these doses remain open research. This is a physics argument, not medical clearance.</p></div>
           </div>
         </div>
@@ -673,7 +708,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
         <div class="deckWrap"><div class="deckStage" id="deckStage" tabindex="0" role="region" aria-roledescription="slide deck" aria-label="Iron Rain slides. Left and right arrow keys change slide."></div></div>
         <div class="deckNav">
           <button class="rbtn" id="deckPrev" aria-label="Previous slide"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7.5 2L3.5 6l4 4"/></svg></button>
-          <span class="mono" id="deckCount" aria-live="polite">01 / 18</span>
+          <span class="mono" id="deckCount" aria-live="polite">01 / 19</span>
           <button class="rbtn" id="deckNext" aria-label="Next slide"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 2l4 4-4 4"/></svg></button>
           <div class="deckDots" id="deckDots" role="group" aria-label="Go to slide"></div>
         </div>
@@ -719,6 +754,8 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
   </div>
 </aside>
 
+<div class="busy" id="busy" role="status" aria-live="polite"></div>
+
 <script src="sim-core.js"></script>
 <script>
 (function () {
@@ -737,6 +774,20 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
   const SHORT = { skin: 'to reddening', lens: 'to cataract', marrow: 'to blood drop', brain: 'to NASA limit', heart: 'to heart risk', liver: 'to liver harm', kidneys: 'to kidney harm' };
   const ONSET = { skin: 'skin reddening', lens: 'cataract', marrow: 'blood-count drop', brain: 'NASA brain limit', heart: 'heart disease', liver: 'liver injury', kidneys: 'kidney injury' };
   const NS = S.SPECIES.length, SEC = NS;
+  /** The cruise shield acting on a phase of flight (0 out, 1 Mars, 2 back), or null. */
+  const legShield = (ph) => (env && env.shield && (ph === 0 || (ph === 2 && env.shield.bothLegs)) ? env.shield : null);
+  // prose names for the shield materials (select and table labels come from S.CRUISE_SHIELDS)
+  const MAT_NAME = { ice: 'lunar ice', regolith: 'lunar highland soil', mare: 'lunar mare soil', silica: 'refined silica' };
+  const MAT_SHORT = { ice: 'Ice', regolith: 'Highland soil', mare: 'Mare soil', silica: 'Silica only' };
+  const matName = (k) => MAT_NAME[k] || S.CRUISE_SHIELDS[k].label.toLowerCase(), matShort = (k) => MAT_SHORT[k] || S.CRUISE_SHIELDS[k].label;
+  const coverTxt = (c) => (c === 'all' ? 'all six faces' : 'the four long walls');
+  const shieldDesc = (g) => `${g.gcm2} g/cm² (${g.thicknessM.toFixed(2)} m) of ${matName(g.key)} on ${coverTxt(g.cover)}, ${Math.round(g.massT)} t${g.bothLegs ? '' : ', left in Mars orbit for the return'}`;
+  const phaseCopy = (ph) => {
+    const g = legShield(ph);
+    if (g) return ph === 0 ? `Six months of open space. The hull and ${g.thicknessM.toFixed(2)} m of ${matName(g.key)} on ${coverTxt(g.cover)} stand between the crew and the galaxy’s cosmic rays.` : 'Back into open space for the long fall home to Earth, behind the same cruise shield.';
+    if (ph === 2 && env && env.shield) return 'Back into open space for the long fall home. The cruise shield stayed in Mars orbit, so only the hull protects the crew.';
+    return PHASES[ph].copy;
+  };
   const EL = ['Hydrogen', 'Helium', 'Lithium', 'Beryllium', 'Boron', 'Carbon', 'Nitrogen', 'Oxygen', 'Fluorine', 'Neon', 'Sodium', 'Magnesium', 'Aluminium', 'Silicon', 'Phosphorus', 'Sulfur', 'Chlorine', 'Argon', 'Potassium', 'Calcium', 'Scandium', 'Titanium', 'Vanadium', 'Chromium', 'Manganese', 'Iron', 'Cobalt', 'Nickel', 'Secondary radiation'];
   const FE = S.SPECIES.findIndex((x) => x.name === 'Fe');
   let P = Object.assign({}, S.DEFAULTS), env, run, mc = null, mcToken = 0, verdictNow = null;
@@ -891,6 +942,11 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       { k: 'shelterExtra', l: 'Storm shelter, added polyethylene', u: ' g/cm²', min: 0, max: 80, step: 1 },
       { k: 'shelterCompliance', l: 'Share of a storm spent in the shelter', min: 0, max: 1, step: 0.05, pct: 1 },
       { k: 'habThickness', l: 'Mars habitat, regolith cover', u: ' g/cm²', min: 0, max: 300, step: 5 },
+      { t: 'head', l: 'Cruise shield (in flight)', h: 'Bags of lunar ice, lunar soil or refined silica tethered outside the crew module for the two cruises. They do nothing on the Mars surface.' },
+      { k: 'cruiseShield', t: 'select', l: 'Method', o: Object.entries(S.CRUISE_SHIELDS).map(([k, d]) => [k, d.label]), h: 'The first use of each material computes its transport tables: about 10 seconds, once.' },
+      { k: 'cruiseShieldThickness', l: 'Thickness per covered face', u: ' g/cm²', min: 5, max: 300, step: 5, on: shieldOn, dyn: shieldInfo },
+      { k: 'cruiseShieldCover', t: 'select', l: 'Coverage', o: [['walls', 'Four long walls'], ['all', 'All six faces']], on: shieldOn },
+      { k: 'cruiseShieldReturn', t: 'select', bool: 1, l: 'After Mars', o: [['true', 'Keep for the return'], ['false', 'Leave in Mars orbit']], on: shieldOn },
     ]],
     ['Biology', [
       { k: 'hzeFactor', l: 'Dense-track harm multiplier', u: '×', min: 0, max: 3, step: 0.05, h: '1 = standard quality factors. Below 1 = heavy-ion tracks are spared (the FLASH-like hypothesis). Above 1 = bystander effects make them worse.' },
@@ -906,6 +962,18 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       { k: 'earthEcc', l: 'Earth orbit eccentricity', min: 0, max: 0.06, step: 0.001, h: 'Milankovitch range is 0 to 0.06 over 100,000 years.' },
     ]],
   ];
+  function shieldOn(p) { return p.cruiseShield !== 'none'; }
+  function shieldInfo() {
+    const g = S.shieldGeometry(P);
+    return g ? `${g.thicknessM.toFixed(2)} m of ${matName(g.key)} on each covered face · ${Math.round(g.massT).toLocaleString()} t in total · ${g.openSky < 0.0005 ? 'none' : pct(g.openSky)} of the sky left open` : 'Pick a method to see the bag thickness and the total mass.';
+  }
+  /** Dim the controls that do nothing right now and refresh the derived read-outs. */
+  function ctlState() {
+    for (const [, items] of CTRL) for (const c of items) {
+      if (c.on) { const on = c.on(P); c.input.disabled = !on; c.lab.classList.toggle('off', !on); }
+      if (c.dyn) c.small.textContent = c.dyn();
+    }
+  }
   const fmtCtl = (c, v) => (c.pct ? (v * 100).toFixed(c.step < 0.01 ? 1 : 0) + '%' : (c.log ? sig(v, 2) : String(+v.toFixed(3))) + (c.u || ''));
   const setFill = (inp) => inp.style.setProperty('--p', (100 * (inp.value - inp.min)) / (inp.max - inp.min || 1) + '%');
   let activeTab = 0;
@@ -916,7 +984,12 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       tb.onclick = () => selectTab(gi); tabs.appendChild(tb);
       const box = document.createElement('div'); box.className = 'ctl'; box.id = 'pane' + gi; box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', 'tab' + gi);
       for (const c of items) {
-        const lab = document.createElement('label');
+        if (c.t === 'head') {
+          const hd = document.createElement('div'); hd.className = 'chead'; hd.setAttribute('role', 'heading'); hd.setAttribute('aria-level', '3'); hd.textContent = c.l;
+          if (c.h) { const sm_ = document.createElement('small'); sm_.textContent = c.h; hd.appendChild(sm_); }
+          box.appendChild(hd); continue;
+        }
+        const lab = document.createElement('label'); c.lab = lab;
         let input;
         if (c.t === 'check') {
           lab.className = 'check'; input = document.createElement('input'); input.type = 'checkbox'; input.checked = !!P[c.k];
@@ -924,7 +997,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
         } else {
           const top = document.createElement('div'); top.className = 'ctop';
           const name = document.createElement('span'); name.textContent = c.l; top.appendChild(name);
-          if (c.t === 'select') { input = document.createElement('select'); for (const [v, t] of c.o) input.add(new Option(t, v)); input.value = P[c.k]; top.appendChild(input); lab.appendChild(top); }
+          if (c.t === 'select') { input = document.createElement('select'); for (const [v, t] of c.o) input.add(new Option(t, v)); input.value = String(P[c.k]); top.appendChild(input); lab.appendChild(top); }
           else if (c.t === 'date') { input = document.createElement('input'); input.type = 'date'; input.value = P[c.k]; input.min = '2026-01-01'; input.max = '2080-12-31'; top.appendChild(input); lab.appendChild(top); }
           else {
             input = document.createElement('input'); input.type = 'range'; input.className = 'rng'; input.min = c.min; input.max = c.max; input.step = c.step;
@@ -935,19 +1008,19 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
         }
         c.input = input;
         const read = () => {
-          if (c.t === 'select') P[c.k] = input.value;
+          if (c.t === 'select') P[c.k] = c.bool ? input.value === 'true' : input.value;
           else if (c.t === 'check') P[c.k] = input.checked;
           else if (c.t === 'date') { if (!input.value || isNaN(Date.parse(input.value))) return; P[c.k] = input.value; }
           else { const v = +input.value; P[c.k] = c.log ? Math.pow(10, v) : v; c.val.textContent = fmtCtl(c, P[c.k]); setFill(input); }
-          schedule();
+          ctlState(); schedule();
         };
         input.addEventListener('input', read); input.addEventListener('change', read);
-        if (c.h) { const sm_ = document.createElement('small'); sm_.textContent = c.h; lab.appendChild(sm_); }
+        if (c.h || c.dyn) { const sm_ = document.createElement('small'); sm_.textContent = c.h || ''; lab.appendChild(sm_); c.small = sm_; }
         box.appendChild(lab);
       }
       host.appendChild(box);
     });
-    selectTab(activeTab);
+    selectTab(activeTab); ctlState();
   }
   function selectTab(i) {
     activeTab = i;
@@ -955,23 +1028,53 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
   }
   function syncControls() {
     for (const [, items] of CTRL) for (const c of items) {
+      if (c.t === 'head') continue;
       if (c.t === 'check') c.input.checked = !!P[c.k];
-      else if (c.t === 'select' || c.t === 'date') c.input.value = P[c.k];
+      else if (c.t === 'select' || c.t === 'date') c.input.value = String(P[c.k]);
       else { c.input.value = c.log ? Math.log10(P[c.k]) : P[c.k]; c.val.textContent = fmtCtl(c, P[c.k]); setFill(c.input); }
     }
+    ctlState();
   }
   let timer = 0;
-  function schedule() { clearTimeout(timer); timer = setTimeout(rebuild, 140); }
+  // a change that needs new shield transport tables waits longer, so a slider drag ends in one heavy compute, not several
+  function schedule() { clearTimeout(timer); timer = setTimeout(rebuild, needsHeavy() ? 600 : 140); }
   function openDrawer(on) {
     const d = $('drawer'); d.classList.toggle('open', on); d.inert = !on;
     $('app').classList.toggle('drawerOpen', on); $('openSettings').setAttribute('aria-expanded', on);
     if (on) $('closeSettings').focus(); else $('openSettings').focus();
   }
 
-  // ---------- model ----------
+  // ---------- heavy transport tables (cruise shield) ----------
+  // The first buildEnvironment for a shield material (and hull, shelter, storm-ion setting) blocks for about 8 s; sim-core
+  // memoizes it. `warm` remembers which tables exist, so the page shows a notice before it blocks and only then.
+  // yagni: sim-core clears its memo after 60 entries, after which one rebuild blocks without a notice.
+  //   Upgrade path: export a "has table" test from sim-core and ask it instead of keeping this set.
+  const warm = new Set();
+  const tableKey = (p, k) => { const d = S.CRUISE_SHIELDS[k]; return d && d.mat ? [d.mat, p.shieldMaterial, p.shieldThickness, !!p.secondaries, p.shelterExtra, p.sepIons].join('|') : null; };
+  const coldMats = (p, keys) => keys.filter((k) => { const q = tableKey(p, k); return q && !warm.has(q); });
+  const needsHeavy = () => P.cruiseShieldThickness > 0 && coldMats(P, [P.cruiseShield]).length > 0;
+  let busyN = 0;
+  /** Show the notice, let it paint (two frames), then run the blocking work. */
+  function heavy(msg, fn) {
+    const el = $('busy'); busyN++; el.textContent = msg; el.classList.add('on');
+    let ran = false;
+    const go = () => { if (ran) return; ran = true; try { fn(); } finally { if (--busyN === 0) { el.classList.remove('on'); el.textContent = ''; } } };
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 20)));
+    setTimeout(go, 500); // frames do not fire in a background tab
+  }
+  let heavyQueued = false;
   function rebuild() {
+    if (!needsHeavy()) return rebuildNow();
+    if (heavyQueued) return; // one heavy compute at a time; it reads the settings when it runs
+    heavyQueued = true;
+    heavy('Computing transport through the shield, about 10 seconds, once…', () => { heavyQueued = false; rebuildNow(); });
+  }
+
+  // ---------- model ----------
+  function rebuildNow() {
     const frac = run ? day / Math.max(1, run.nDays) : 0;
     env = S.buildEnvironment(P); run = S.simulate(P, env, P.seed, true);
+    if (env.shield) warm.add(tableKey(P, P.cruiseShield));
     day = Math.min(run.nDays, frac * run.nDays); prevDay = day; fx.length = 0; mc = null; shownPhase = -1; prof = null; cellReset();
     const el = env.mission.el, mk = (e) => { const per = 360 / (e.n / 36525), pts = []; for (let k = 0; k <= 120; k++) pts.push(S.planetState(e, env.mission.d0 + (k * per) / 120)); return pts; };
     orbits = { earth: mk(el.earth), mars: mk(el.mars), venus: mk(CTX.venus), mercury: mk(CTX.mercury) };
@@ -981,6 +1084,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     $('vinf').textContent = `V∞ km/s · leave Earth ${f(v.outDep)} · reach Mars ${f(v.outArr)}` + (env.mission.round ? ` · leave Mars ${f(v.backDep)} · reach Earth ${f(v.backArr)}` : '') + (v.outDep > 7 || v.backDep > 9 ? ' · far from a launch window' : '');
     buildTimeline(); buildCrew(); renderClaims(); panels(true); ion.dirty = true; paperDirty = true; lateReset();
     deck.sweep = null; deck.sweepToken++; deck.sweepBusy = false; deck.dirty = true;
+    ctlState(); cmpStale();
     const token = ++mcToken; setTimeout(() => runMC(200, token), 350);
   }
   function runMC(total, token) {
@@ -1030,6 +1134,79 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     $('argTitle').innerHTML = words.length > 1 && words[1] ? `${words[0]}. <em>${words.slice(1).join('. ')}</em>` : title;
   }
 
+  // ---------- ways to cut the dose: cruise-shield methods compared for the settings on screen ----------
+  // Needs the transport tables of all four materials (about 8 s each when cold), so it is never computed on page load: only when
+  // a view that shows it is opened, or from its button. One simulate() per row, same seed as the main run.
+  const SWEEP = [10, 25, 50, 75, 100, 150, 200, 300], HAB2M = 300, MATS = Object.keys(S.CRUISE_SHIELDS).filter((k) => S.CRUISE_SHIELDS[k].mat);
+  const cmp = { key: '', data: null, busy: false };
+  const cmpKey = () => JSON.stringify(P);
+  const cmpReady = () => !!cmp.data && cmp.key === cmpKey();
+  const limCls = (v) => (v > 600 ? 'bad' : v > 540 ? 'warn' : 'ok');
+  const limTxt = (v) => (v > 600 ? 'OVER LIMIT' : v > 540 ? 'WITHIN 10%' : 'UNDER LIMIT');
+  const limCol = (v) => (v > 600 ? C.red : v > 540 ? C.amber : C.green);
+  function flyWith(over) {
+    const q = Object.assign({}, P, over), e = S.buildEnvironment(q), r = S.simulate(q, e, P.seed, false), g = e.shield;
+    return { over, g: g ? g.gcm2 : 0, mSv: r.effMSv, reid: r.reidMean, feHit: r.organs.find((x) => x.key === 'brain').hitFe, m: g ? g.thicknessM : 0, t: g ? g.massT : 0 };
+  }
+  function computeCompare() {
+    const t = P.cruiseShieldThickness, sh = (k, x, more) => Object.assign({ cruiseShield: k, cruiseShieldThickness: x, cruiseShieldReturn: true }, more);
+    const d = { t, cover: P.cruiseShieldCover, none: flyWith({ cruiseShield: 'none' }), hab: flyWith({ cruiseShield: 'none', habThickness: HAB2M }), plusHab: flyWith({ habThickness: HAB2M }), sweep: {}, at: {}, left: {}, both: {} };
+    for (const k of MATS) {
+      d.sweep[k] = SWEEP.map((x) => flyWith(sh(k, x)));
+      d.at[k] = flyWith(sh(k, t));
+      d.left[k] = flyWith(sh(k, t, { cruiseShieldReturn: false }));
+      d.both[k] = flyWith(sh(k, 100, { habThickness: HAB2M }));
+    }
+    return d;
+  }
+  /** Rows of the method table; `now` marks the ones that match the settings on screen. */
+  function cmpRows(d) {
+    const sub = `${d.t} g/cm² on ${coverTxt(d.cover)}`, sel = P.cruiseShield in d.left ? P.cruiseShield : 'regolith';
+    const rows = [['No cruise shield', 'hull only', d.none]].concat(MATS.map((k) => [S.CRUISE_SHIELDS[k].label, sub, d.at[k]]));
+    rows.push([`${matShort(sel)}, left at Mars`, 'shields the outbound cruise only', d.left[sel]]);
+    rows.push(['+ 2 m of soil over the Mars habitat', P.cruiseShield === 'none' ? 'with no cruise shield' : `with the ${matName(P.cruiseShield)} selected now`, d.plusHab]);
+    return rows.map(([name, note, r]) => ({ name, note, r, now: Object.keys(r.over).every((k) => P[k] === r.over[k]) }));
+  }
+  function ensureCompare() {
+    if (cmp.busy || cmpReady()) return;
+    const total = coldMats(P, MATS).length; let nth = 0;
+    const show = () => { renderCompare(); paperDirty = true; deck.dirty = true; };
+    cmp.busy = true; show();
+    const fail = (e) => { cmp.busy = false; show(); throw e; };
+    const step = () => {
+      const cold = coldMats(P, MATS);
+      if (cold.length) {
+        const k = cold[0]; nth++;
+        return heavy(`Computing transport through ${S.CRUISE_SHIELDS[k].label.toLowerCase()}${total > 1 ? ` (material ${Math.min(nth, total)} of ${total})` : ''}, about 10 seconds each, once…`, () => {
+          try { S.buildEnvironment(Object.assign({}, P, { cruiseShield: k, cruiseShieldThickness: 50 })); warm.add(tableKey(P, k)); } catch (e) { fail(e); }
+          step();
+        });
+      }
+      try { const key = cmpKey(); cmp.data = computeCompare(); cmp.key = key; } catch (e) { fail(e); }
+      cmp.busy = false; show();
+    };
+    setTimeout(step, 30);
+  }
+  /** Settings changed: redraw, and refresh by itself only when that is cheap (all materials already tabulated). */
+  function cmpStale() {
+    renderCompare();
+    if (!cmpReady() && !cmp.busy && (curView === 'verdict' || curView === 'paper' || curView === 'slides') && !coldMats(P, MATS).length) setTimeout(ensureCompare, 60);
+  }
+  function renderCompare() {
+    const host = $('cmp'), ready = cmpReady(), cold = coldMats(P, MATS).length;
+    let h = '';
+    if (!ready) h = `<div class="cmpAsk"><span>${cmp.busy ? 'Computing the shield materials for these settings, one at a time…' : (cmp.data ? 'The settings changed since this was computed. ' : 'Compare no shield, lunar ice, two lunar soils and refined silica for the settings on screen. ') + (cold ? `This run computes transport through ${cold} material${cold > 1 ? 's' : ''}, about 10 seconds each (about ${cold * 10} seconds in all), once.` : '')}</span>${cmp.busy ? '' : '<button class="btn primary" data-go="compare">Compare methods</button>'}</div>`;
+    else {
+      const d = cmp.data, none = d.none.mSv, sg = (v) => (v < 0 ? '−' : '+');
+      h = '<div class="cmpw"><table class="cmp"><thead><tr><th scope="col">Method</th><th scope="col">Bag thickness</th><th scope="col">Mass</th><th scope="col">Mission dose</th><th scope="col">Change vs none</th><th scope="col">NASA 600 mSv limit</th></tr></thead><tbody>' + cmpRows(d).map((x, k) => {
+        const r = x.r, dv = r.mSv - none;
+        return `<tr data-k="${k}"${x.now ? ' class="now"' : ''}><td><button aria-pressed="${x.now}" title="Apply this to the mission">${x.name}<small>${x.note}${x.now ? ' · selected now' : ''}</small></button></td><td>${r.m ? r.m.toFixed(2) + ' m' : '–'}</td><td>${r.t ? Math.round(r.t).toLocaleString('en-US') + ' t' : '–'}</td><td>${r.mSv.toFixed(1)} mSv</td><td>${Math.abs(dv) < 0.5 ? '–' : `${sg(dv)}${Math.abs(dv).toFixed(0)} mSv · ${sg(dv)}${Math.abs((100 * dv) / none).toFixed(0)}%`}</td><td class="st ${limCls(r.mSv)}"><i></i>${limTxt(r.mSv)}</td></tr>`;
+      }).join('') + '</tbody></table></div>';
+      h += `<p class="cmpNote">Click a row to apply it. One flight per row with the same storm luck as the main run (seed ${P.seed}). Mass includes the fill at the edges; the propellant to carry it is not modelled. Green is under 540 mSv, amber is within 10% of NASA’s 600 mSv career limit, red is over it. The three soil rows weigh the same because they share one bulk density. The model’s gain beyond about 50 g/cm² is an upper bound: neutron build-up in thick shields is fitted, not transported. Details in the Paper view, section 10.</p>`;
+    }
+    host.innerHTML = h;
+  }
+
   // ---------- flight panels ----------
   const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
   const MIX = [['Secondaries', [SEC]], ['Hydrogen', [0]], ['Helium', [1]], ['Li → F', rng(2, 8)], ['Ne → S', rng(9, 15)], ['Cl → Mn', rng(16, 24)], ['Fe, Co, Ni', rng(25, 27)], ['Solar storms', null]];
@@ -1057,7 +1234,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     $('clock').textContent = `T+${String(i).padStart(3, '0')} d`; $('utc').textContent = S.isoFromDay(m.d0 + i);
     $('live').classList.toggle('paused', !playing); $('liveTxt').textContent = playing ? 'SIM LIVE' : day >= n ? 'MISSION END' : 'PAUSED';
     const home = m.round && i >= n, key = home ? 3 : ph;
-    if (key !== shownPhase) { shownPhase = key; const q = home ? HOME : PHASES[ph]; $('phaseNum').textContent = '0' + Math.min(3, key + 1); $('phaseTag').textContent = q.tag.toUpperCase(); $('phaseName').textContent = q.name; $('phaseCopy').textContent = q.copy; }
+    if (key !== shownPhase) { shownPhase = key; const q = home ? HOME : PHASES[ph]; $('phaseNum').textContent = '0' + Math.min(3, key + 1); $('phaseTag').textContent = q.tag.toUpperCase(); $('phaseName').textContent = q.name; $('phaseCopy').textContent = home ? q.copy : phaseCopy(ph); }
     // destination
     const dNow = m.d0 + day, E = S.planetState(m.el.earth, dNow), M = S.planetState(m.el.mars, dNow);
     const toEarth = Math.hypot(E.x - m.x[i], E.y - m.y[i]), toMars = Math.hypot(M.x - m.x[i], M.y - m.y[i]);
@@ -1346,7 +1523,15 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     for (let x = 0; x < w; x += 12) { g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, h); }
     for (let y = 0; y < h; y += 12) { g.moveTo(0, y + 0.5); g.lineTo(w, y + 0.5); }
     g.stroke();
-    const hx = 8, hy = 6, hw = w - 16, hh = h - 19;
+    // cruise shield: a band of bags outside the hull, on the long walls (top and bottom here) or all round
+    const bag = !home && !surface ? legShield(m.phase[i]) : null, bt = bag ? clamp(2 + bag.gcm2 / 30, 3, 7) : 0, bx = bag && bag.cover === 'all' ? bt + 1 : 0;
+    const hx = 8 + bx, hy = 6 + (bag ? bt + 1 : 0), hw = w - 16 - 2 * bx, hh = h - 19 - (bag ? 2 * (bt + 1) : 0);
+    if (bag) {
+      g.strokeStyle = bag.key === 'ice' ? 'rgba(236,236,236,.5)' : 'rgba(150,150,150,.62)'; g.lineWidth = bt; g.setLineDash([9, 1.5]); g.beginPath();
+      if (bx) g.roundRect(8 + bt / 2, 6 + bt / 2, w - 16 - bt, h - 19 - bt, (h - 19 - bt) / 2);
+      else { const e = hh / 2 + 2; g.moveTo(hx + e, 6 + bt / 2); g.lineTo(hx + hw - e, 6 + bt / 2); g.moveTo(hx + e, h - 13 - bt / 2); g.lineTo(hx + hw - e, h - 13 - bt / 2); }
+      g.stroke(); g.setLineDash([]);
+    }
     if (surface) { const gr = g.createLinearGradient(0, hy + hh * 0.6, 0, h); gr.addColorStop(0, 'rgba(255,138,92,0)'); gr.addColorStop(1, 'rgba(255,138,92,.25)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
     const thick = surface ? Math.min(9, 1 + P.habThickness / 25) : Math.min(9, 1 + P.shieldThickness / 10);
     g.strokeStyle = surface ? 'rgba(255,160,115,.42)' : 'rgba(224,224,224,.32)'; g.lineWidth = thick;
@@ -1373,8 +1558,9 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       g.beginPath(); g.arc(cr.px, cy - 8, 3.4, 0, 7); g.fill();
       g.beginPath(); g.roundRect(cr.px - 3.8, cy - 3, 7.6, 10, 3); g.fill(); g.shadowBlur = 0; g.globalAlpha = 1;
     }
-    // On the ground only muons and neutrons remain: ~0.39 mSv/yr at sea level (UNSCEAR 2008). No primary iron survives ~1,000 g/cm² of air.
-    const rate = home ? 0.0011 : r.rate[Math.max(1, i)], k = Math.min(6, rate / 1.2);
+    // On the ground only secondary cosmic rays remain: 0.32 mSv/yr outdoors at sea level (UNSCEAR 2008 Annex B, Table 5:
+    // 0.27 directly ionising + 0.05 neutrons). No primary iron survives ~1,000 g/cm² of air.
+    const rate = home ? 0.00088 : r.rate[Math.max(1, i)], k = Math.min(6, rate / 1.2);
     const mk = (fe, fromSun) => {
       const a = fromSun ? (Math.random() - 0.5) * 0.5 : surface ? Math.PI * (0.15 + 0.7 * Math.random()) : Math.random() * 2 * Math.PI;
       const ox = w / 2 + (Math.random() - 0.5) * hw, oy = hy + hh / 2 + (Math.random() - 0.5) * hh, L = w;
@@ -1395,7 +1581,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       g.beginPath(); g.moveTo(lx(t1), ly(t1)); g.lineTo(lx(t2), ly(t2)); g.stroke(); g.shadowBlur = 0;
     }
     for (let q = pings.length - 1; q >= 0; q--) { const a = (ts - pings[q].t0) / 600; if (a > 1) { pings.splice(q, 1); continue; } g.strokeStyle = `rgba(255,138,61,${1 - a})`; g.lineWidth = 1.5; g.beginPath(); g.arc(pings[q].x, pings[q].y, 3 + 12 * a, 0, 7); g.stroke(); }
-    $('cabinTag').textContent = home ? 'EARTH · ~0.001 MSV/DAY' : surface ? `${P.habThickness} G/CM² REGOLITH` : `${P.shieldThickness} G/CM² ${S.MATERIALS[P.shieldMaterial].label.toUpperCase()}`;
+    $('cabinTag').textContent = home ? 'EARTH · ~0.001 MSV/DAY' : surface ? `${P.habThickness} G/CM² REGOLITH` : `${P.shieldThickness} G/CM² ${S.MATERIALS[P.shieldMaterial].label.toUpperCase()}` + (bag ? ` + ${bag.gcm2} G/CM² ${matShort(bag.key).toUpperCase()}` : '');
   }
 
   // ---------- dose chart ----------
@@ -1430,7 +1616,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     dose: { l: 'Absorbed dose', u: 'mGy', d: 'energy deposited per kilogram of tissue, before any weighting for track density' },
     count: { l: 'Particles', u: 'through each body', d: 'how many nuclei of each element passed through one crew member' },
     hits: { l: 'Cell hits', u: 'hits per cell nucleus', d: 'how many times an average brain-cell nucleus was crossed' },
-    stop: { l: 'Stopped', u: 'stopped on the way in', d: 'the share of the open-space flux that never reached bone marrow: stopped or broken up by hull, Mars’s air and ground, and the body itself' },
+    stop: { l: 'Stopped', u: 'stopped on the way in', d: 'the share of the open-space flux that never reached bone marrow: stopped or broken up by the hull, any cruise shield, Mars’s air and ground, and the body itself' },
   };
   const POS = { H: [1, 1], He: [18, 1], Li: [1, 2], Be: [2, 2], B: [13, 2], C: [14, 2], N: [15, 2], O: [16, 2], F: [17, 2], Ne: [18, 2], Na: [1, 3], Mg: [2, 3], Al: [13, 3], Si: [14, 3], P: [15, 3], S: [16, 3], Cl: [17, 3], Ar: [18, 3], K: [1, 4], Ca: [2, 4], Sc: [3, 4], Ti: [4, 4], V: [5, 4], Cr: [6, 4], Mn: [7, 4], Fe: [8, 4], Co: [9, 4], Ni: [10, 4] };
   const GROUPS7 = [['Secondary radiation', [SEC], '#f5f5f5'], ['Hydrogen', [0], '#b4b4b4'], ['Helium', [1], '#7e7e7e'], ['Lithium to fluorine', rng(2, 8), '#565656'], ['Neon to sulfur', rng(9, 15), '#ffd66e'], ['Chlorine to manganese', rng(16, 24), '#ffa655'], ['Iron, cobalt, nickel', rng(25, 27), '#ff7440']];
@@ -1452,7 +1638,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     let html = '';
     S.SPECIES.forEach((sp, s) => { const [c, r] = POS[sp.name]; html += `<button class="el" id="el${s}" data-s="${s}" style="grid-column:${c};grid-row:${r}" aria-label="${EL[s]}" title="${EL[s]}"><i>${sp.Z}</i><b>${sp.name}</b><em id="elv${s}"></em></button>`; });
     html += '<div class="pkey" style="grid-column:3/13;grid-row:1/4" id="pkey"></div>';
-    html += '<div class="ghost" style="grid-column:11/19;grid-row:4">Cu → U<small>together about 0.1% of the iron flux · left out</small></div>';
+    html += '<div class="ghost" style="grid-column:11/19;grid-row:4">Cu → U<small>together about 0.2% of the iron flux · left out</small></div>';
     html += `<button class="el wide" id="el${SEC}" data-s="${SEC}" style="grid-column:1/11;grid-row:5"><b>2°</b><span>Secondary radiation · neutrons, pions, knocked-out protons, fragments</span><em id="elv${SEC}"></em></button>`;
     html += '<button class="el wide" id="elSep" style="grid-column:11/19;grid-row:5"><b>☼</b><span>Solar storms, all elements</span><em id="elvSep"></em></button>';
     $('ptable').innerHTML = html;
@@ -1464,13 +1650,16 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
   /** Spectra of every element right now: between the stars, outside the hull, and at bone-marrow depth. */
   function ionProfile() {
     const i = Math.min(run.nDays, Math.floor(day)), surface = env.mission.phase[i] === 1, phi = Math.round(run.rec.phi[i] / 50) * 50;
-    const key = [phi, surface, P.shieldMaterial, P.shieldThickness, P.atmColumn, P.habThickness].join('|');
+    // The curve and the track density below are marched through the flat hull only. A cruise shield is a direction average
+    // with no single spectrum, so it is named in the label instead of being drawn. Doses, counts, hits and "stopped" do include it.
+    const bag = surface || (env.mission.round && i >= run.nDays) ? null : legShield(env.mission.phase[i]);
+    const key = [phi, surface, P.shieldMaterial, P.shieldThickness, P.atmColumn, P.habThickness, bag ? bag.key + bag.gcm2 : ''].join('|');
     if (prof && prof.key === key) return prof;
     const ph = S.physics, layers = surface ? [['co2', P.atmColumn], ['regolith', P.habThickness]] : [[P.shieldMaterial, P.shieldThickness]];
     const lis = ph.gcrSpectrum(0), free = ph.gcrSpectrum(phi), inside = ph.gcrSpectrum(phi);
     for (const [mat, x] of layers) ph.march(inside, mat, x); ph.march(inside, 'water', 5);
     const R = ph.tables(layers[0][0]).R, need = S.SPECIES.map((_, s) => crossEnergy(R[s], layers[0][1]));
-    return (prof = { key, phi, surface, lis, free, inside, t: ph.tally(inside), need, layer: surface ? `${P.atmColumn} g/cm² of Mars air` : `the ${P.shieldThickness} g/cm² hull` });
+    return (prof = { key, phi, surface, lis, free, inside, t: ph.tally(inside), need, bag, layer: surface ? `${P.atmColumn} g/cm² of Mars air` : `the ${P.shieldThickness} g/cm² hull` + (bag ? ' only' : '') });
   }
   function blurb(s) {
     if (s === SEC) return 'Neutrons, pions, knocked-out protons and nuclear fragments, made when cosmic rays strike the hull, the air, the ground and the body. They are not followed particle by particle: their size is set so the model reproduces the dose Curiosity measured on the way to Mars. The total is anchored to data; how it splits between this tile and the others is the least certain number on this page.';
@@ -1498,7 +1687,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       const share = flu / S.BODY_AREA / Math.max(1e-30, allFlu), let_ = pf.t[f.SPF + s] > 0 ? (0.1 * pf.t[f.SPD + s]) / gy / pf.t[f.SPF + s] : 0, stop = ionVal(s, 'stop', i);
       head = `<div class="dSym"><i>${sp.Z}</i><b>${sp.name}</b></div><div><h3>${EL[s]}</h3><span>Z ${sp.Z} · mass ${sp.A} · ${share > 0.01 ? pct(share) + ' of the particles reaching the body' : share > 0 ? '1 particle in ' + big(1 / share) : 'none reaching the body'} · #${rank} of ${NS + 1} by biological dose</span></div>`;
       rows.push(['Through each body', big(flu)], ['Hits on one cell nucleus', hit >= 0.1 ? short(hit) : hit > 0 ? '1 nucleus in ' + big(1 / hit) : '0'], ['Wait between hits on one nucleus', waitTxt(hit, i)],
-        ['Track density at marrow', let_ > 0 ? `${short(let_)} keV/µm` : '–'], [`Energy needed to cross ${pf.surface ? 'the air' : 'the hull'}`, `${pf.need[s] >= 1000 ? (pf.need[s] / 1000).toFixed(1) + ' GeV' : pf.need[s].toFixed(0) + ' MeV'} per nucleon`],
+        [`Track density at marrow${pf.bag ? ' (hull only)' : ''}`, let_ > 0 ? `${short(let_)} keV/µm` : '–'], [`Energy needed to cross ${pf.surface ? 'the air' : 'the hull'}`, `${pf.need[s] >= 1000 ? (pf.need[s] / 1000).toFixed(1) + ' GeV' : pf.need[s].toFixed(0) + ' MeV'} per nucleon`],
         ['Stopped before bone marrow', isFinite(stop) ? (stop * 100).toFixed(0) + '%' : '–'], ['From solar storms', `${plain(I.sep.E[s][i])} mSv`]);
     }
     $('ionDetail').innerHTML = `<div class="dHead">${head}</div>${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`).join('')}<p>${blurb(s)}</p>`;
@@ -1568,6 +1757,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     g.font = `400 13px ${DISP}`; g.fillStyle = C.ink; g.fillText(`${EL[s]}${ion.sel === SEC ? ' · the main source of secondary radiation' : ''}`, pl, 16);
     g.font = '400 11px Inter, system-ui, sans-serif'; g.fillStyle = C.ink2; g.fillText(`Particles per cm² per second, per step in energy. The faint lines are the other 27 elements. Solar deflection today: ${pf.phi} MV.`, pl, 34);
     const leg = [['rgba(232,232,232,.7)', 'Between the stars', [5, 5]], ['#fff', 'Outside the hull, after the Sun has deflected some', []], [C.fe, `At bone marrow, behind ${pf.layer} and 5 cm of tissue`, []]];
+    if (pf.bag) leg.push(['rgba(0,0,0,0)', `The ${pf.bag.gcm2} g/cm² cruise shield (${matShort(pf.bag.key).toLowerCase()}) is not drawn here; doses and counts include it`, []]);
     let ly = pt + 14; g.font = '400 10.5px Inter, system-ui, sans-serif';
     for (const [col, l, dash] of leg) { const tw = g.measureText(l).width, lx = pl + pw - tw - 34; g.strokeStyle = col; g.lineWidth = 1.8; g.setLineDash(dash); g.beginPath(); g.moveTo(lx, ly - 3); g.lineTo(lx + 22, ly - 3); g.stroke(); g.setLineDash([]); g.fillStyle = C.ink2; g.fillText(l, lx + 28, ly); ly += 16; }
   }
@@ -1701,7 +1891,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     const feFrac = 1 - Math.exp(-s.brainFeHits.mean), hzeFrac = 1 - Math.exp(-s.brainHzeHits.mean), nDays = env.mission.nDays;
     eqN = 0;
     let h = `<h2>What the crew carry home: <em>about ${lifeTxt(yl)} of life, on average.</em></h2>`;
-    h += `<p class="lede">${crewN} crew, each taken as a ${L.crewAge}-year-old with about ${L.lifeLeft45} years still ahead (approximate, US life tables). ${s.runs.toLocaleString()} re-flown missions, each with new solar-storm luck; ranges are the middle 90%. Nothing here shows on landing day. These are cancers and hardened arteries that appear 10 to 30 years later, if at all.</p>`;
+    h += `<p class="lede">${crewN} crew, each taken as a ${L.crewAge}-year-old with about ${L.lifeLeft45} years still ahead (35.3 in the United States Life Tables, 2022). ${s.runs.toLocaleString()} re-flown missions, each with new solar-storm luck; ranges are the middle 90%. Nothing here shows on landing day. These are cancers and hardened arteries that appear 10 to 30 years later, if at all.${env.shield ? ` Cruise shield: ${shieldDesc(env.shield)}.` : ''}</p>`;
     h += '<div class="facts">' + [
       [`${g2(s.effSv.p50)} Sv`, `effective dose (${span(s.effSv, g2)})`],
       [`${g2(s.heart.p50)} ${u}`, `heart (${span(s.heart, g2)})`],
@@ -1726,7 +1916,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     const cards = [];
     cards.push(card(C.red, 'Cancer', 'model REID', `+${pct(rc)}`, `added lifetime risk of fatal cancer · plausible ${pct(s.reidCancer.lo)}–${pct(s.reidCancer.hi)}`,
       feq(`REID = 1 − e<sup>−${P.cancerRiskPerSv} × ${g2(s.effSv.mean)} × <i>c</i></sup> = ${pct(1 - Math.exp(-P.cancerRiskPerSv * s.effSv.mean))} at <i>c</i> = 1`) +
-      `<p>${(P.cancerRiskPerSv * 100).toFixed(0)}% per Sv of effective dose (the model’s own coefficient), <i>c</i> a personal sensitivity drawn for each crew member. Effective dose ${span(s.effSv, g2)} Sv. About one person in five dies of cancer anyway; this adds to that. Each such death costs about ${L.yllCancer} years (Cucinotta 2013, gamma rays; likely more for heavy ions).</p>`));
+      `<p>${(P.cancerRiskPerSv * 100).toFixed(0)}% per Sv of effective dose (the model’s own coefficient), <i>c</i> a personal sensitivity drawn for each crew member. Effective dose ${span(s.effSv, g2)} Sv. About one death in five in the United States is from cancer anyway (CDC, 2024: 20.2%); this adds to that. Each such death costs about ${L.yllCancer} years (Cucinotta 2013, gamma rays; likely more for heavy ions).</p>`));
     cards.push(card(C.amber, 'Heart attack', 'ischaemic heart disease', xr(s.rrIhd[0]), `relative risk of dying of a heart attack · 95% CI ${xr(s.rrIhd[1])}–${xr(s.rrIhd[2])}`,
       feq(`RR = 1 + ${L.err.ihd[0].toFixed(2)} × ${D.toFixed(3)} ${u} = ${s.rrIhd[0].toFixed(3)}`) +
       feq(`REID<sub>circ</sub> = 1 − e<sup>−${ear[0]} × ${D.toFixed(3)}</sup> = ${pct(rcirc)}`) +
@@ -1734,12 +1924,12 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       `<p class="na">The model’s heart “failure” bar (${Hrt.fail} Gy-Eq) is radiotherapy-scale damage within weeks; this mission reaches ${pct(sEq.heart.mean / Hrt.fail)} of it. The real risk is slow: arteries that harden faster over 10–30 years.</p>`));
     cards.push(card(C.amber, 'Stroke', 'cerebrovascular', xr(s.rrStroke[0]), `relative risk of dying of a stroke · 95% CI ${xr(s.rrStroke[1])}–${xr(s.rrStroke[2])}`,
       feq(`RR = 1 + ${L.err.stroke[0].toFixed(2)} × ${D.toFixed(3)} ${u} = ${s.rrStroke[0].toFixed(3)}`) +
-      `<p>ERR ${L.err.stroke[0].toFixed(2)} per Sv (95% CI ${L.err.stroke[1].toFixed(2)}–${L.err.stroke[2].toFixed(2)}): the largest of Little 2012’s circulatory coefficients and the least precise. Its deaths are inside the ${pct(rcirc)} circulatory figure. Other heart disease ${xr(s.rrNonIhd[0])} (CI includes no effect), other circulatory ${xr(s.rrOther[0])}. Damaged small vessels are also the main route to vascular dementia.</p>`));
+      `<p>ERR ${L.err.stroke[0].toFixed(2)} per Sv (95% CI ${L.err.stroke[1].toFixed(2)}–${L.err.stroke[2].toFixed(2)}): the largest of Little 2012’s circulatory coefficients, and one where the studies disagree with each other. Its deaths are inside the ${pct(rcirc)} circulatory figure. Other heart disease ${xr(s.rrNonIhd[0])} (CI includes no effect), other circulatory ${xr(s.rrOther[0])}. Disease of the brain’s small vessels is also a common cause of vascular dementia (Wardlaw et al. 2019).</p>`));
     cards.push(card(s.pCataract > 0.05 ? C.amber : C.green, 'Eyes', 'cataract', pct(s.pCataract), `of missions push the lens past the ${L.cataractGy} Gy threshold (ICRP 118)`,
       feq(`P = ${fr(`missions with <i>D</i><sub>lens</sub> &gt; ${L.cataractGy}`, `all missions`)} = ${fr(Math.round(s.pCataract * s.runs), s.runs)}`) +
       `<p>Lens dose ${g2(s.lens.p50)} ${u} median (${span(s.lens, g2)}). The lens never repairs, so the whole mission counts. If a cataract forms it appears years to decades later, clouds vision gradually, and a routine operation replaces the lens. Not blindness. ${late.basis === 'gy' ? `With Gy-Eq instead: ${pct(sEq.pCataract)}.` : `With absorbed Gy instead: ${pct(sGy.pCataract)}.`}</p>`));
     cards.push(card(C.mute, 'Brain', 'not quantified', `${g2(s.brainGyEq.p50)} Gy-Eq`, `brain dose (${span(s.brainGyEq, g2)}) · ${sci(s.brainFeHits.mean, 2)} iron hits per cell nucleus`,
-      `<p>${pct(feFrac)} of brain-cell nuclei are crossed by an iron-group nucleus (Z 26–28), ${pct(hzeFrac)} by any nucleus from lithium to nickel. There is no human risk coefficient for this. Rodents given comparable heavy-ion doses lose synapses and dendritic spines and do worse on memory and learning tests (NASA Human Research Program CNS evidence report; Limoli lab). Whether that happens in people, and how much it would matter, is unknown, so no number is put on it here. Stroke is the one quantified route to cognitive decline.</p>`));
+      `<p>${pct(feFrac)} of brain-cell nuclei are crossed by an iron-group nucleus (Z 26–28), ${pct(hzeFrac)} by any nucleus from lithium to nickel. There is no human risk coefficient for this. Rodents given comparable heavy-ion doses show lasting reductions in the branching of neurons and in synapse number, and do worse on memory tests (NASA Human Research Program CNS evidence report, 2016; Parihar et al. 2015, 0.05–0.3 Gy of oxygen or titanium ions in mice). Whether that happens in people, and how much it would matter, is unknown, so no number is put on it here. Stroke is the one quantified route to cognitive decline.</p>`));
     h += `<h3 class="sub">Organ by organ</h3><div class="lcards">${cards.join('')}</div>`;
 
     // --- cross-check against Cucinotta et al. 2013 ---
@@ -1749,8 +1939,8 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       ['§Circulatory disease', f2(C13.male.circ), f2(C13.female.circ), pp(sEq.reidCirc.mean), pp(sGy.reidCirc.mean), span(sEq.reidCirc, pp)],
       ['§Combined', f2(C13.male.total), f2(C13.female.total), pp(sEq.reidTotal.mean), pp(sGy.reidTotal.mean), span(sEq.reidTotal, pp)],
       ['§Mission length, days', C13.days, C13.days, nDays, nDays, '–'],
-    ], `Table L1. Cucinotta et al. 2013, PLOS ONE, Table 1: 940-day Mars mission, 45-year-old never-smokers, NASA’s 2012 model. This model: ${s.runs.toLocaleString()} re-flights of the mission on screen, ${crewN} crew at a nominal 45, sex not modelled. The test is the same ballpark, not agreement to the decimal: NASA’s model has its own heavy-ion quality factors and uncertainty treatment. <span class="mono">node check.js</span> checks the default mission lands in range.`);
-    h += tbl(['Population (Little 2012)', 'Excess lifetime circulatory deaths per Sv', `Circulatory %REID at ${D.toFixed(3)} ${u}`], s.reidCircByPop.map((r) => ['§' + r.pop + (r.pop === L.population ? ' (used)' : ''), (r.perSv * 100).toFixed(2) + '%', pp(r.reid)]), 'Table L2. The same heart dose under the four populations Little et al. 2012 tabulate. Baseline rates of heart disease, not radiation, make the difference.');
+    ], `Table L1. Cucinotta et al. 2013, PLOS ONE, Table 1: 940-day Mars mission, 45-year-old never-smokers, NASA’s 2012 model, average solar minimum, no solar storms, 20 g/cm² of aluminium in transit and 10 on the surface. Its circulatory figure is driven by the blood-forming-organ dose equivalent, not a heart dose as here. This model: ${s.runs.toLocaleString()} re-flights of the mission on screen, ${crewN} crew at a nominal 45, sex not modelled. The test is the same ballpark, not agreement to the decimal: NASA’s model has its own heavy-ion quality factors and uncertainty treatment. <span class="mono">node check.js</span> checks the default mission lands in range.`);
+    h += tbl(['Population (Little 2012)', 'Excess lifetime circulatory deaths per Sv', `Circulatory %REID at ${D.toFixed(3)} ${u}`], s.reidCircByPop.map((r) => ['§' + r.pop + (r.pop === L.population ? ' (used)' : ''), (r.perSv * 100).toFixed(2) + '%', pp(r.reid)]), 'Table L2. The same heart dose under four of the nine national populations Little et al. 2012 tabulate (Table 3). Those are all-age population figures; here the US one is applied to a 45-year-old crew. Baseline rates of heart disease, not radiation, make the difference.');
 
     // --- method ---
     h += `<div class="paper"><h3>How this is calculated</h3><p>Every mission is flown again by the same model as the Flight view, with new solar-storm luck and new crew sensitivities. From each one the heart, lens and brain doses, the effective dose and the model’s own cancer risk are kept. Then:</p>`;
@@ -1761,27 +1951,28 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     h += eq(`P<sub>cataract</sub> = ${fr(`missions with <i>D</i><sub>lens</sub> &gt; ${L.cataractGy} Gy`, 'missions')}`);
     h += solve(`<i>D</i><sub>heart</sub> is the heart’s RBE-weighted dose in Gy-Eq (central case) or its absorbed dose in Gy (lower bound; switch at the top). Here: ${g2(sEq.heart.mean)} Gy-Eq or ${g2(sGy.heart.mean)} Gy, giving ${pct(sEq.reidCirc.mean)} or ${pct(sGy.reidCirc.mean)}. Life lost: ${yl.toFixed(2)} years against about ${L.lifeLeft45} remaining.`);
     h += `<div class="method">` + [
-      ['Straight-line dose response', 'Risk is assumed proportional to dose all the way down (LNT). For circulatory disease below about 0.5 Gy that is debated, and Little 2012 reports large differences between studies.'],
+      ['Straight-line dose response', 'Risk is assumed proportional to dose all the way down (LNT). For circulatory disease below about 0.5 Gy that is debated, and Little 2012 finds significant disagreement between studies for stroke and for other circulatory disease (not for heart attack).'],
       ['Heavy ions and blood vessels', 'No one has measured an RBE for human atherosclerosis from heavy ions. Gy-Eq uses the model’s tissue RBE as the central case and absorbed Gy as a floor; the truth could be above either.'],
-      ['Borrowed from Earth', 'The coefficients come from atomic-bomb survivors, nuclear workers and medical patients: mostly gamma rays, general populations with smokers and non-smokers mixed, not medically screened. Astronauts are healthier, so their baseline risks are lower.'],
+      ['Borrowed from Earth', 'The coefficients come from atomic-bomb survivors and occupationally exposed workers: mostly gamma rays, general populations with smokers and non-smokers mixed, not medically screened. Astronauts are healthier, so their baseline risks are lower.'],
       ['Crew simplified', `${crewN} crew, all at a nominal ${L.crewAge}, sex not modelled (women carry somewhat more cancer risk in NASA’s model), US baseline. Life lost per death fixed at ${L.yllCancer} and ${L.yllCirc} years.`],
       ['Slow, not acute', `The ${Hrt.fail} Gy-Eq heart “failure” bar used in flight is acute, radiotherapy-scale damage. The risk that matters here is slow atherosclerosis over 10–30 years, at a dose ${Math.max(1, Math.round(Hrt.fail / Math.max(1e-9, sEq.heart.mean))).toLocaleString()} times lower.`],
       ['Brain left open', 'Heavy-ion effects on the brain are shown as doses and hits only. Rodent results do not yet translate into a human risk per Gy.'],
     ].map(([t, b]) => `<div><h4>${t}</h4><p>${b}</p></div>`).join('') + `</div>`;
-    h += `<h3>Sources</h3><p class="refs">Little MP et al. 2012, Systematic review and meta-analysis of circulatory disease from exposure to low-level ionizing radiation and estimates of potential population mortality risks, Environ Health Perspect 120:1503 · Cucinotta FA, Kim MY, Chappell LJ, Huff JL 2013, How safe is safe enough? Radiation risk for a human mission to Mars, PLOS ONE 8:e74988 · Cucinotta FA et al. 2020 (years of life lost, circulatory vs cancer deaths) · ICRP Publication 118, 2012 (lens threshold 0.5 Gy) · NASA Human Research Program, evidence report on central nervous system risks of space radiation · Parihar VK et al. 2015, What happens to your brain on the way to Mars, Science Advances 1:e1400256 (Limoli lab) · US life tables (remaining life expectancy at 45, approximate)</p></div>`;
+    h += `<h3>Sources</h3><p class="refs">Little MP et al. 2012, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3556625/">Systematic review and meta-analysis of circulatory disease from exposure to low-level ionizing radiation and estimates of potential population mortality risks</a>, Environ Health Perspect 120(11):1503–1511 · Cucinotta FA, Kim MY, Chappell LJ, Huff JL 2013, How safe is safe enough? Radiation risk for a human mission to Mars, PLOS ONE 8:e74988 · Cucinotta FA, Cacao E, Kim MY, Saganti PB 2020, Cancer and circulatory disease risks for a human mission to Mars: Private mission considerations, Acta Astronautica 166:529 (abstract read: about twice the loss of life expectancy for cancer deaths as for circulatory deaths; the 7.5 years used here is 15 ÷ 2, our arithmetic) · ICRP Publication 118, 2012, Ann. ICRP 41(1/2) (thresholds of about 0.5 Gy for cataract and for circulatory disease) · Nelson GA, Simonsen L, Huff JL 2016, <a href="https://humanresearchroadmap.nasa.gov/evidence/reports/CNS.pdf">Evidence Report: Risk of Acute and Late Central Nervous System Effects from Radiation Exposure</a>, NASA Human Research Program · Parihar VK et al. 2015, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4500198/">What happens to your brain on the way to Mars</a>, Science Advances 1(4):e1400256 (Limoli lab) · Wardlaw JM, Smith C, Dichgans M 2019, Small vessel disease: mechanisms and clinical implications, Lancet Neurol 18:684 (abstract read) · Arias E, Xu J, Kochanek K 2025, <a href="https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr74-02.pdf">United States Life Tables, 2022</a>, NVSR 74(2) (35.3 years of life expected at 45) · Xu J et al. 2026, <a href="https://www.cdc.gov/nchs/products/databriefs/db548.htm">Mortality in the United States, 2024</a>, NCHS Data Brief 548 (cancer 619,876 of 3,072,666 deaths)</p></div>`;
     host.innerHTML = h; host.parentNode.scrollTop = keep;
     drawLateDots(lot);
   }
   /** Late-effects section for the paper: same numbers as the Long-term view. */
   function paperLate() {
     let h = '<h3>9 · Late effects after return</h3>';
+    if (env.shield) h += `<p>These numbers include the cruise shield of section 10: ${shieldDesc(env.shield)}.</p>`;
     if (!late.smp) return h + `<p>Re-flying ${late.total.toLocaleString()} missions for this section… it fills in when they are done.</p>`;
     const L = S.LATE, a = S.lateSummary(P, late.smp, 'gyEq'), b = S.lateSummary(P, late.smp, 'gy'), g2 = (v) => v.toFixed(2), pp = (v) => (100 * v).toFixed(2) + '%', C13 = L.cucinotta2013;
     h += `<p>Late effects are taken from ${a.runs.toLocaleString()} re-flown missions (middle 90% in brackets). The heart receives ${g2(a.heart.p50)} Gy-Eq (${g2(a.heart.p05)}–${g2(a.heart.p95)}), or ${g2(b.heart.p50)} Gy absorbed; the lens ${g2(a.lens.p50)} Gy-Eq; the brain ${g2(a.brainGyEq.p50)} Gy-Eq. Circulatory risk uses the random-effects coefficients of Little et al. 2012 with no DDREF, as Cucinotta et al. 2013 do, on heart Gy-Eq as the central case and absorbed Gy as a lower bound:</p>`;
     h += eq(`REID<sub>circ</sub> = 1 − e<sup>−EAR · <i>D</i><sub>heart</sub></sup>, &nbsp; RR<sub>IHD</sub> = 1 + ${L.err.ihd[0].toFixed(2)} <i>D</i><sub>heart</sub>, &nbsp; RR<sub>stroke</sub> = 1 + ${L.err.stroke[0]} <i>D</i><sub>heart</sub>`);
     h += solve(`EAR = ${(L.ear.US[0] * 100).toFixed(2)}% per Sv (US) → REID<sub>circ</sub> = ${pct(a.reidCirc.mean)} (95% CI ${pct(a.reidCirc.lo)}–${pct(a.reidCirc.hi)}; ${pct(b.reidCirc.mean)} on absorbed Gy). RR<sub>IHD</sub> = ×${a.rrIhd[0].toFixed(3)}, RR<sub>stroke</sub> = ×${a.rrStroke[0].toFixed(3)}.`);
     h += eq(`<i>Y</i> = REID<sub>cancer</sub> · ${L.yllCancer} y + REID<sub>circ</sub> · ${L.yllCirc} y`);
-    h += solve(`${pct(a.lottery.cancer)} × ${L.yllCancer} + ${pct(a.lottery.circ)} × ${L.yllCirc}${a.lottery.acute > 0 ? ` + ${pct(a.lottery.acute)} acute × ${L.lifeLeft45}` : ''} = ${a.yll.mean.toFixed(2)} years ≈ ${a.monthsLost.toFixed(1)} months per crew member, out of about ${L.lifeLeft45} remaining at 45 (approximate, US life tables). ${pct(a.lottery.none)} of crew members lose nothing.`);
+    h += solve(`${pct(a.lottery.cancer)} × ${L.yllCancer} + ${pct(a.lottery.circ)} × ${L.yllCirc}${a.lottery.acute > 0 ? ` + ${pct(a.lottery.acute)} acute × ${L.lifeLeft45}` : ''} = ${a.yll.mean.toFixed(2)} years ≈ ${a.monthsLost.toFixed(1)} months per crew member, out of about ${L.lifeLeft45} remaining at 45 (35.3 in the United States Life Tables, 2022). ${pct(a.lottery.none)} of crew members lose nothing.`);
     h += tbl(['%REID', 'Cucinotta 2013, men', 'women', 'This model, Gy-Eq', 'Gy'], [
       ['§Cancer', C13.male.cancer.toFixed(2), C13.female.cancer.toFixed(2), pp(a.reidCancer.mean), pp(b.reidCancer.mean)],
       ['§Circulatory', C13.male.circ.toFixed(2), C13.female.circ.toFixed(2), pp(a.reidCirc.mean), pp(b.reidCirc.mean)],
@@ -1811,6 +2002,83 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     const dq = (step) => { const G = ph.gcrSpectrum(650); ph.march(G, 'aluminum', 20, step); ph.march(G, 'water', 5, step); const q = ph.tally(G); return q[f.HL] + q[f.HH]; };
     return (VAL = { r100: at(tw.R[0], 100), r1000: at(tw.R[0], 1000), hits: [0, 1, 2, 3, 4, 5].map(yr), cal, surfD: (surf[f.DL] + surf[f.DH]) * DAY * 1e3, surfH: (surf[f.HL] + surf[f.HH]) * DAY * 1e3, sep: sep(1), sepP: sep(0), stepErr: dq(0.25) / dq(0.5) - 1, at });
   }
+  /** Cruise-shield section of the paper. Geometry and materials are always shown; the results come from the lazy method comparison. */
+  function paperShield() {
+    eqN = Math.max(eqN, 26); // equations 25 and 26 belong to section 9, which fills in late
+    const sel = env.shield, kEx = sel ? sel.key : 'regolith', g = sel || S.shieldGeometry(Object.assign({}, P, { cruiseShield: 'regolith', cruiseShieldThickness: P.cruiseShieldThickness || 75 }));
+    const [a, , len] = S.CRUISE_MODULE, dEnd = len / 2, arg = (a * a) / (a * a + 4 * dEnd * dEnd), om = (8 * Math.asin(arg)) / (4 * Math.PI);
+    const tm = g.thicknessM, walls = g.cover !== 'all', face = walls ? 'wall' : 'face', ob = [a + 2 * tm, a + 2 * tm, len + (walls ? 0 : 2 * tm)], vOut = ob[0] * ob[1] * ob[2], vIn = a * a * len;
+    const d = cmpReady() ? cmp.data : null, f0 = (v) => Math.round(v).toLocaleString('en-US'), p1 = (v) => (100 * v).toFixed(1) + '%', at = (k, x) => d.sweep[k].find((r) => r.g === x);
+    const CS = S.CRUISE_SHIELDS, rI = CS.ice.rho, rR = CS.regolith.rho, M = S.MATERIALS, hi = M.lunarHighland, ma = M.lunarMare, si = M[CS.silica.mat], wa = M.water;
+    let h = '<h3>10 · In-flight shielding with lunar ice or regolith</h3>';
+    h += `<p>Section 3 treats the hull as one flat layer. This section adds an optional second layer for the two cruises: bags of lunar ice, lunar soil or refined silica tethered outside the crew module. ${sel ? `The mission on screen uses ${shieldDesc(sel)}.` : `The mission on screen has no cruise shield, so the worked numbers below use ${g.gcm2} g/cm² of lunar highland soil on ${coverTxt(g.cover)} as the example.`} The bags act only in flight. On Mars the habitat’s own cover does the work; that cover is still modelled as SiO<sub>2</sub>, a stand-in for Martian soil.</p>`;
+    h += `<h4>10.1 Geometry and method</h4><p>The crew module is a box of ${a} × ${a} × ${len} m with the crew at its centre. The shield is a uniform layer of bulk density ρ on the covered faces, filling the edges between them. Cosmic rays arrive equally from every direction. A ray in direction Ω leaves the module after a distance <i>s</i><sub>in</sub> and the outer box after <i>s</i><sub>out</sub>, so the shield it crosses, in g/cm², is</p>`;
+    h += eq(`<i>L</i>(Ω) = ρ [<i>s</i><sub>out</sub>(Ω) − <i>s</i><sub>in</sub>(Ω)] ,&emsp; <i>s</i> = min<sub>i</sub> ${fr('<i>h</i><sub>i</sub>', '|<i>u</i><sub>i</sub>|')}`);
+    h += `<p>where <i>h</i><sub>i</sub> is the half-width of the box along axis <i>i</i> and <i>u</i><sub>i</sub> the direction cosines of the ray. Each ray is treated as a flat slab of its own path length, followed by the hull (the straight-ahead approximation). The cabin dose is the average over the whole sky, taken over <i>N</i> = 20,000 evenly spread directions:</p>`;
+    h += eq(`⟨<i>D</i>⟩ = ${fr('1', '4π')} ∫ <i>D</i>(<i>L</i>(Ω) + hull) dΩ ≈ ${fr('1', '<i>N</i>')} Σ<sub>q=1</sub><sup><i>N</i></sup> <i>D</i>(<i>L</i><sub>q</sub>)`);
+    h += `<p>Transport through the shield material is solved once at 24 path lengths from 0 to 800 g/cm², with the same equations as the hull (6 to 16, including the fitted secondary term), and interpolated in between. An uncovered square face of side <i>a</i> at distance <i>d</i> from the crew leaves part of the sky open. For the two end caps together:</p>`;
+    h += eq(`${fr('Ω<sub>open</sub>', '4π')} = ${fr('2 · 4 asin[<i>a</i><sup>2</sup> / (<i>a</i><sup>2</sup> + 4<i>d</i><sup>2</sup>)]', '4π')}`);
+    h += `<p>Thickness and mass follow from the areal density <i>X</i> (g/cm²) chosen for each covered face:</p>`;
+    h += eq(`<i>t</i> = ${fr('<i>X</i>', 'ρ')} ,&emsp; <i>M</i> = ρ (<i>V</i><sub>outer</sub> − <i>V</i><sub>module</sub>)`);
+    h += solve(`<b>Solved for ${sel ? 'the shield on screen' : 'the example'}.</b> End caps: <i>a</i> = ${a} m, <i>d</i> = ${dEnd} m, so Ω<sub>open</sub>/4π = 8 asin(${arg.toFixed(2)}) / 4π = <b>${p1(om)}</b> of the sky${walls ? ` (the direction count gives ${p1(g.openSky)})` : '. With all six faces covered nothing is left open'}. ${g.label}, ρ = ${g.rho} g/cm³, <i>X</i> = ${g.gcm2} g/cm²: <i>t</i> = ${g.gcm2} / ${g.rho} = ${(g.gcm2 / g.rho).toFixed(1)} cm = <b>${tm.toFixed(2)} m</b>. Outer box ${ob.map((x) => x.toFixed(2)).join(' × ')} m = ${vOut.toFixed(1)} m³, module ${vIn.toFixed(1)} m³, so <span class="mono"><i>M</i> = ${g.rho} × (${vOut.toFixed(1)} − ${vIn.toFixed(1)}) = ${f0(g.massT)} t</span>. Of that, ${f0(g.slabMassT)} t lies flat on the ${f0(g.areaM2)} m² of covered faces and the rest fills the edges. Averaged over the whole sky, open directions included, a ray crosses ${f0(g.meanPath)} g/cm² of shield, because most rays cross a wall at a slant.`);
+
+    // --- what the bags are filled with: measured soil compositions, not a stand-in ---
+    const ox = Object.keys(hi.wt), sum = (w) => ox.reduce((t, k) => t + (w[k] || 0), 0), oxH = (k) => k.replace(/(\d)/g, '<sub>$1</sub>');
+    h += `<h4>10.2 What the bags are filled with</h4><p>Lunar regolith is modelled with the measured compositions of two soils: an aluminium-rich highland soil (Apollo 16) and an iron- and titanium-rich mare soil (Apollo 11). Each element of each oxide enters the stopping power and the nuclear cross-sections of section 3 separately. “Silica only” is pure SiO<sub>2</sub>, kept for comparison.</p>`;
+    h += tbl(['', `Highland soil (${hi.site})`, `Mare soil (${ma.site})`, 'Silica only', 'Ice'],
+      ox.map((k) => ['§' + oxH(k) + ', wt %', hi.wt[k], ma.wt[k], k === 'SiO2' ? 100 : '–', '–']).concat([
+        ['§Sum of the oxides listed, wt %', sum(hi.wt).toFixed(1), sum(ma.wt).toFixed(1), 100, '–'],
+        ['§Electrons per unit mass, ⟨<i>Z</i>/<i>A</i>⟩', hi.ZA.toFixed(4), ma.ZA.toFixed(4), si.ZA.toFixed(4), wa.ZA.toFixed(4)],
+        ['§Mean excitation energy <i>I</i>, eV', hi.I.toFixed(1), ma.I.toFixed(1), si.I, wa.I],
+        ['§Mean atomic mass', hi.meanA.toFixed(2), ma.meanA.toFixed(2), (si.M / 3).toFixed(2), (wa.M / 3).toFixed(2)],
+        ['§Bulk density used, g/cm³', CS.regolith.rho, CS.mare.rho, CS.silica.rho, CS.ice.rho],
+      ]), `Table 10. The shield materials. Oxide weight per cent: Lunar Sourcebook, Table 7.15 (average soils at the landing sites). ⟨<i>Z</i>/<i>A</i>⟩, <i>I</i> and mean atomic mass are derived from those compositions in this model. For silica the model uses a rounded ${si.I} eV. Ice is H<sub>2</sub>O.`);
+    h += `<p><b>Mean excitation energy.</b> For a mixture, ln <i>I</i> is the average of ln <i>I</i> of its elements, weighted by the electrons each contributes (Bragg additivity). The elemental values are those of the NIST STAR database (oxygen 95, sodium 149, magnesium 156, aluminium 166, silicon 173, potassium 190, calcium 191, titanium 233, chromium 257, manganese 272, iron 286 eV). The result is multiplied by one factor, chosen so that the same sum for SiO<sub>2</sub> gives NIST’s value for silicon dioxide, 139.2 eV. That gives ${hi.I.toFixed(1)} eV for the highland soil and ${ma.I.toFixed(1)} eV for the mare soil.</p>`;
+    h += `<p><b>Bulk density.</b> The Lunar Sourcebook gives a typical average bulk density of 1.50 ± 0.05 g/cm³ for the top 15 cm of lunar soil and 1.66 ± 0.05 g/cm³ for the top 60 cm. The model uses ${rR} g/cm³ for all three soil-like fills. Density does not change the shielding at a given g/cm². It sets how thick the bags are.</p>`;
+
+    h += '<h4>10.3 Results for this mission</h4>';
+    if (!d) {
+      const cold = coldMats(P, MATS).length;
+      h += cmp.busy ? '<p>Computing the shield materials for these settings, one at a time…</p>' : `<p>The results need the transport tables of four materials${cold ? `: ${cold} still to compute, about 10 seconds each, once` : ''}. They are not computed until asked for. <button class="btn" data-go="compare">Compare methods</button></p>`;
+    } else {
+      const none = d.none, m = env.mission, n = run.nDays, r = run.rec, ends = [0, m.tofOut, Math.min(n, m.tofOut + m.stay), n], legE = (k) => r.E[ends[k + 1]] - r.E[ends[k]];
+      const R = (x) => at('regolith', x), I = (x) => at('ice', x), ms = (x) => x.mSv.toFixed(0);
+      h += tbl(['g/cm² per ' + face, 'Ice: thickness m', 'Ice: mass t', 'Soils and silica: thickness m', 'Soils and silica: mass t', 'Ice mSv', 'Highland soil mSv', 'Mare soil mSv', 'Silica only mSv', 'Ice: cancer risk', 'Highland soil: cancer risk'],
+        [25, 50, 75, 100, 150, 200].map((x) => [x, I(x).m.toFixed(2), f0(I(x).t), R(x).m.toFixed(2), f0(R(x).t), ms(I(x)), ms(R(x)), ms(at('mare', x)), ms(at('silica', x)), p1(I(x).reid), p1(R(x).reid)]),
+        `Table 11. Cruise shield on ${coverTxt(d.cover)}, kept for both cruises. Bag thickness, total mass, effective dose for the whole mission in mSv, and added lifetime risk of fatal cancer for this flight’s crew. The two soils and silica share one bulk density, so one thickness and one mass. With no cruise shield: ${none.mSv.toFixed(0)} mSv, ${p1(none.reid)}. One flight per cell, same storm luck (seed ${P.seed}).`);
+      h += sel
+        ? solve(`<b>The shield on screen.</b> ${shieldDesc(sel)}. The mission dose is <b>${run.effMSv.toFixed(0)} mSv</b>: ${legE(0).toFixed(0)} outbound, ${legE(1).toFixed(0)} on Mars${m.round ? `, ${legE(2).toFixed(0)} on the return` : ''}. With the hull alone it is ${none.mSv.toFixed(0)} mSv, so the shield removes ${(none.mSv - run.effMSv).toFixed(0)} mSv (${p1(1 - run.effMSv / none.mSv)}). That is ${run.effMSv > 600 ? 'still over' : 'under'} NASA’s 600 mSv career limit.`)
+        : solve(`<b>The mission on screen has no cruise shield:</b> ${run.effMSv.toFixed(0)} mSv. At the thickness set in Settings (${d.t} g/cm² on ${coverTxt(d.cover)}), ice would give ${ms(d.at.ice)} mSv and highland soil ${ms(d.at.regolith)} mSv.`);
+      h += tbl(['Method', 'Bag thickness m', 'Mass t', 'Mission mSv', 'Change', 'Iron hits per brain-cell nucleus', 'Against 600 mSv'], cmpRows(d).map((x) => ['§' + x.name + ' (' + x.note + (x.now ? ', on screen' : '') + ')', x.r.m ? x.r.m.toFixed(2) : '–', x.r.t ? f0(x.r.t) : '–', x.r.mSv.toFixed(1), Math.abs(x.r.mSv - none.mSv) < 0.5 ? '–' : '−' + p1(1 - x.r.mSv / none.mSv), sci(x.r.feHit, 2), x.r.mSv > 600 ? 'over' : 'under']),
+        `Table 12. The methods side by side at ${d.t} g/cm² per ${face}. The last row adds ${HAB2M} g/cm² (2 m) of cover over the Mars habitat to the method on screen, in one simulation.`);
+      const kL = kEx in d.left ? kEx : 'regolith', kept = (none.mSv - d.left[kL].mSv) / Math.max(1e-9, none.mSv - d.at[kL].mSv);
+      h += `<p><b>Leaving the bags at Mars.</b> If the ${matName(kL)} is left in Mars orbit, only the outbound cruise is shielded. The mission dose is ${ms(d.left[kL])} mSv instead of ${ms(d.at[kL])} mSv, so ${p1(kept)} of the saving is kept and ${p1(1 - kept)} is lost. It saves return propellant, which this model does not count. For the crew’s dose, keeping the bags attached is better.</p>`;
+      h += `<p><b>With a buried habitat as well.</b> ${f0(d.both.regolith.g)} g/cm² of highland soil on ${coverTxt(d.cover)} in flight plus 2 m of cover over the Mars habitat gives ${ms(d.both.regolith)} mSv in one simulation (${ms(d.both.ice)} mSv with ice), against ${ms(d.hab)} mSv with the buried habitat alone and ${ms(none)} mSv with neither.</p>`;
+
+      const aS = d.at.silica.mSv, aH = d.at.regolith.mSv, aM = d.at.mare.mSv, aI = d.at.ice.mSv;
+      h += '<h4>10.4 Thickness, grain size, soil type and mass</h4>';
+      h += `<p><b>How thick?</b> About 75 to 100 g/cm² on each ${face}. For highland soil the first 50 g/cm² removes ${(none.mSv - R(50).mSv).toFixed(0)} mSv, the next 50 removes ${(R(50).mSv - R(100).mSv).toFixed(0)} and the 100 after that only ${(R(100).mSv - R(200).mSv).toFixed(0)}. In bags that is ${R(75).m.toFixed(2)} to ${R(100).m.toFixed(2)} m of soil at ${rR} g/cm³, or ${I(75).m.toFixed(2)} to ${I(100).m.toFixed(2)} m of ice at ${rI} g/cm³.</p>`;
+      h += `<p><b>What grain size?</b> It does not matter for shielding in this model. Only the mass per unit area does. Grain size and packing set the bulk density (section 10.2), and so the bag thickness. The compositions in Table 10 are for lunar soil, which the Lunar Sourcebook defines as the part of the regolith finer than 1 cm.</p>`;
+      h += `<p><b>Which soil?</b> The choice of soil hardly matters. At ${d.t} g/cm² per ${face} the mission dose is ${aH.toFixed(1)} mSv with highland soil and ${aM.toFixed(1)} mSv with mare soil, a difference of ${p1(aM / aH - 1)}. Ice gives ${aI.toFixed(1)} mSv, ${p1(1 - aI / aH)} lower than highland soil. So bag whatever soil is at hand.</p>`;
+      h += `<p><b>Would silica alone be better?</b> Hardly. Pure SiO<sub>2</sub> gives ${aS.toFixed(1)} mSv at ${d.t} g/cm², against ${aH.toFixed(1)} mSv for highland soil: a gain of ${(aH - aS).toFixed(1)} mSv, or ${p1(1 - aS / aH)}. And it cannot be sieved out. Quartz is rare on the Moon; nearly all (more than 99%) of lunar silicon is bound in the silicate minerals plagioclase, pyroxene and olivine (Korotev). Silica would have to be refined chemically, for about one per cent.</p>`;
+      h += `<p><b>How much mass?</b> ${f0(R(75).t)} to ${f0(R(100).t)} t of soil, or ${f0(I(75).t)} to ${f0(I(100).t)} t of ice, on ${coverTxt(d.cover)}. That mass has to be pushed to Mars${sel && !sel.bothLegs ? '' : ' and back'}. The propellant for it is not modelled. Escape velocity is 2.38 km/s from the Moon and 11.19 km/s from Earth (NASA fact sheets).</p>`;
+      h += '<h4>10.5 What the model does not capture</h4>';
+      h += `<p>Per g/cm², soil shields slightly less well than ice in this model: ${p1(R(100).mSv / I(100).mSv - 1)} more mission dose at 100 g/cm². But soil is ${(rR / rI).toFixed(1)} times denser, so its bags are thinner (${R(100).m.toFixed(2)} m against ${I(100).m.toFixed(2)} m), need less fill at the edges, and the total mass is similar or slightly lower (${f0(R(100).t)} t against ${f0(I(100).t)} t).</p>`;
+    }
+    if (!d) h += '<h4>10.5 What the model does not capture</h4>';
+    h += `<p>The secondary-radiation term is fitted and saturates, so in this model more shield never raises the dose. Full transport codes disagree for aluminium. NASA’s thick-shield project reports a minimum in dose equivalent against aluminium thickness, first placed at 20 to 30 g/cm², at about 40 g/cm² in one calculation and closer to 20 g/cm² in the later code comparison; beyond it the dose equivalent rises, largely from neutron build-up. For polyethylene, which is rich in hydrogen, the curve flattens instead of rising (Norman et al. 2017). The same group notes that the minimum is less pronounced in effective dose and in a realistic vehicle (Slaba &amp; Clowdsley 2015). Neither source covers lunar soil. Soil, like aluminium, contains no hydrogen, so we expect it to behave more like aluminium than like polyethylene; that is our reasoning, not a published result. Read the gain shown here beyond about 50 g/cm² as an upper bound.</p>`;
+    h += `<p>The crew sits at one point, the centre of an empty module. The hull is taken at normal incidence on every ray, as in the unshielded baseline. Neutrons scattered sideways through the open end caps are not followed. The two soil compositions are those of two landing sites; soil elsewhere will differ.</p>`;
+    h += '<h4>10.6 Cassette design (not simulated)</h4>';
+    h += `<p>This subsection is engineering reasoning by the authors. None of it is in the simulation, which only knows the composition, the mass per unit area, the density and which faces are covered.</p>`;
+    h += `<p><b>The cassette.</b> A flat fabric bag, for example 1 × 1 m, filled to the chosen thickness. At ${g.gcm2} g/cm² of ${matName(g.key)} that is ${tm.toFixed(2)} m deep and ${f0(10 * g.gcm2)} kg per bag. The ${f0(g.areaM2)} m² of covered faces take about ${f0(g.areaM2)} such bags, more if they are smaller, plus the fill at the edges.</p>`;
+    h += `<p><b>Fabric.</b> Not chosen here. It has to survive sunlight, vacuum and temperature swings for the whole flight and hold an abrasive fill. One candidate is woven Vectran: the landing airbags of the Mars Exploration Rovers were protected from sharp rocks by six layers of cloth woven from it (JPL press kit, 2004). That is a different job, so it is a starting point, nothing more.</p>`;
+    h += `<p><b>Sealing.</b> Apollo crews found lunar dust particularly abrasive, and dust on the suit seals compromised resealing (Gaier 2005). So the bags need a dust-tight liner and a closure that does not rely on sliding parts, for example a rolled-and-clamped or heat-sealed fill end.</p>`;
+    h += `<p><b>Tethering.</b> Straps to hard points, or a net over the bags. Loads are small in free flight, but the bags must stay put during engine burns, so each attachment has to carry the bag mass times the burn acceleration.</p>`;
+    h += `<p><b>Keep clear.</b> Thrusters and their plumes, radiators, solar arrays, docking ports, windows and antennas. This is why the main case here is the four long walls, which cover ${p1(1 - om)} of the sky seen from the crew, with the end caps left open.</p>`;
+    h += `<p><b>Supply.</b> In May 2025 Interlune showed a full-scale prototype of a lunar excavator developed with Vermeer. It is designed to dig about 100 metric tons of regolith per hour to harvest helium-3 (space.com). That is a company design target, not a demonstrated rate. If a machine like it operates, the soil it has already dug could be bagged. At that rate ${f0(Math.max(100, Math.round(g.massT / 50) * 50))} t of fill is a few hours of digging, so digging is unlikely to be the bottleneck. Bagging, launch from the Moon and assembly are not sized here.</p>`;
+    h += `<p><b>Assembly.</b> Bags would be delivered to lunar orbit and attached by spacewalk or robot arm before departure.</p>`;
+    return h;
+  }
   function renderPaper() {
     const ph = S.physics, f = ph.fields, T = ph.T, V = validation(), at = V.at, DAY = 86400;
     const m = env.mission, n = run.nDays, I = run.ion, r = run.rec, o = run.organs, crewN = run.crew.length, mat = P.shieldMaterial, matL = S.MATERIALS[mat].label.toLowerCase(), X = P.shieldThickness;
@@ -1833,13 +2101,14 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     // --- direct calculation against the interpolated table, at a solar level between grid points ---
     const od = ph.organTallies(ph.gcrSpectrum(700), [[mat, X]], !!P.secondaries); let direct = 0;
     od.forEach((a, k) => { const d = a[f.DL] + a[f.DH]; direct += S.ORGANS[k].w * (d + P.hzeFactor * (a[f.HL] + a[f.HH] - d)); });
-    direct *= DAY * 1e3 * P.gcrMultiplier; const interp = S.gcrEffRate(env, P, 700, false);
+    direct *= DAY * 1e3 * P.gcrMultiplier; const interp = S.gcrEffRate(env.bare || env, P, 700, false); // hull-only tables, like the direct calculation
     const today = new Date().toISOString().slice(0, 10), pc = (v) => (100 * v).toFixed(v < 0.1 ? 1 : 0) + '%';
 
     let h = '';
     h += `<h1>Can a crew cross to Mars through the galaxy’s iron rain? A particle-by-particle dose and risk calculation</h1>`;
+    h += `<div class="by au">Sandra Vermeulen, Zach Perry</div>`;
     h += `<div class="by">GENERATED BY IRON RAIN FROM THE SETTINGS ON SCREEN · ${today} · EVERY NUMBER BELOW IS RECOMPUTED WHEN A SETTING CHANGES</div>`;
-    h += `<div class="abs"><b>Abstract.</b> We follow the 28 elements of the galactic cosmic radiation, hydrogen to nickel, and the particles of solar storms through a ${X} g/cm² ${matL} hull, the Martian atmosphere and the human body, for a ${n}-day mission leaving on ${P.departure}. The mission delivers an effective dose of <b>${E.toFixed(0)} mSv</b> per crew member. Bone marrow never holds more than ${sig(marrow.peakInjury)} Gy-Eq of unrepaired dose against a lethal ${sig(P.ld50)}; the organ closest to failure reaches ${pc(Math.max(...o.map((x) => x.failFrac)))} of its failure dose; the added lifetime risk of fatal cancer is <b>${pct(run.reidMean)}</b>. Iron nuclei cross ${pct(1 - Math.exp(-feHit))} of cell nuclei once and ${sci(pois(feHit)[2], 2)} of them twice. The mean tissue dose rate, ${sci(dr, 2)} Gy/s, is ${p10(Math.log10(40 / dr))} times below the FLASH regime, so FLASH sparing does not apply; what limits the damage is that heavy-ion tracks are rare and far apart. Death and organ failure are excluded with wide margins. Cancer risk is not.</div>`;
+    h += `<div class="abs"><b>Abstract.</b> We follow the 28 elements of the galactic cosmic radiation, hydrogen to nickel, and the particles of solar storms through a ${X} g/cm² ${matL} hull${env.shield ? ` (wrapped for ${env.shield.bothLegs ? 'both cruises' : 'the outbound cruise only'} in ${env.shield.gcm2} g/cm² of ${matName(env.shield.key)} on ${coverTxt(env.shield.cover)}, ${Math.round(env.shield.massT)} t)` : ''}, the Martian atmosphere and the human body, for a ${n}-day mission leaving on ${P.departure}. The mission delivers an effective dose of <b>${E.toFixed(0)} mSv</b> per crew member. Bone marrow never holds more than ${sig(marrow.peakInjury)} Gy-Eq of unrepaired dose against a lethal ${sig(P.ld50)}; the organ closest to failure reaches ${pc(Math.max(...o.map((x) => x.failFrac)))} of its failure dose; the added lifetime risk of fatal cancer is <b>${pct(run.reidMean)}</b>. Iron nuclei cross ${pct(1 - Math.exp(-feHit))} of cell nuclei once and ${sci(pois(feHit)[2], 2)} of them twice. The mean tissue dose rate, ${sci(dr, 2)} Gy/s, is ${p10(Math.log10(40 / dr))} times below the FLASH regime, so FLASH sparing does not apply; what limits the damage is that heavy-ion tracks are rare and far apart. Death and organ failure are excluded with wide margins. Cancer risk is not.</div>`;
 
     h += `<h3>1 · What is calculated, what is fitted, what is assumed</h3>`;
     h += tbl(['Part of the model', 'Status', 'Detail'], [
@@ -1850,18 +2119,19 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       ['§Solar storms', '§Calculated at random', '§Drawn from published statistics (equation 5); re-flown hundreds of times for the odds'],
       ['§Tissue repair, cell hits, death and cancer odds', '§Calculated', '§Equations 20–24, from the doses above'],
       ['§Secondary radiation: neutrons, pions, target fragments', '§Fitted', `§Two constants (${cal.cD.toFixed(2)} and ${cal.cH.toFixed(2)}) set to Curiosity’s cruise measurement, equation 16. Not transported`],
-      ['§Heavy-ion abundance scale', '§Fitted', '§One factor, 0.85, common to lithium through nickel'],
+      ['§Heavy-ion abundance scale', '§Fitted', '§One factor, 0.88, common to lithium through nickel'],
       ['§Fragment yields', '§Simplified', '§A smooth rule (equation 11) in place of a measured cross-section for every pair of elements'],
+      ['§Cruise shield of lunar ice or lunar soil', '§Calculated, optional', `§Equations 27–30, section 10: the dose averaged over 20,000 directions through a box-shaped shield. ${env.shield ? 'On for this mission' : 'Off for this mission'}`],
       ['§Geometry', '§Simplified', '§Straight-ahead motion through flat layers; each organ at one depth; one isotope per element'],
       ['§Solar level and storm hardness', '§Interpolated', `§Transport is solved at 8 solar levels and 6 storm spectra, then interpolated. At 700 MV the table gives ${interp.toFixed(3)} mSv/day and a direct calculation ${direct.toFixed(3)}: ${(100 * (interp / direct - 1)).toFixed(1)}% apart`],
-      ['§Biological thresholds, quality factors, LD50, cancer coefficient', '§Assumed', '§Standard published values, entered as settings. The model does not derive them'],
+      ['§Biological thresholds, quality factors, LD50, cancer coefficient', '§Assumed', '§Entered as settings, not derived. First-effect thresholds: ICRP 118. Quality factor: ICRP 60. 5% per Sv and LD50: ICRP 103. Limits: NASA-STD-3001. Organ failure doses and repair times are illustrative and have no source (section 6.1)'],
     ], 'Table 1. Status of each part of the calculation.');
 
-    h += `<h3>2 · The radiation field</h3><h4>2.1 Between the stars</h4><p>All elements share one spectral shape in rigidity <i>P</i> (momentum per unit charge, in GV), the local interstellar spectrum of Burger and Usoskin, in particles per m² s sr GeV per nucleon:</p>`;
+    h += `<h3>2 · The radiation field</h3><h4>2.1 Between the stars</h4><p>All elements share one spectral shape in rigidity <i>P</i> (momentum per unit charge, in GV), the local interstellar proton spectrum of Burger et al. 2000 in the form given by Usoskin et al. 2005 (their equation 2), in particles per m² s sr GeV per nucleon:</p>`;
     h += eq(`<i>J</i><sub>LIS</sub>(<i>P</i>) = ${fr('1.9×10<sup>4</sup> <i>P</i><sup> −2.78</sup>', '1 + 0.4866 <i>P</i><sup> −2.51</sup>')}`);
     h += `<p>An element <i>i</i> with charge <i>Z</i> and mass number <i>A</i>, at kinetic energy <i>T</i> per nucleon (nucleon rest energy <i>m</i> = 0.938 GeV), has</p>`;
     h += eq(`<i>P</i><sub>i</sub>(<i>T</i>) = ${fr('<i>A</i>', '<i>Z</i>')} √<span class="rt"><i>T</i>(<i>T</i> + 2<i>m</i>)</span> ,&emsp; <i>J</i><sub>i</sub>(<i>T</i>) = <i>a</i><sub>i</sub> ${fr('<i>A</i>', '<i>Z</i>')}<sup>2.78</sup> <i>J</i><sub>LIS</sub>(<i>P</i><sub>i</sub>)`);
-    h += `<p>The factor (<i>A</i>/<i>Z</i>)<sup>2.78</sup> makes <i>a</i><sub>i</sub> the abundance relative to protons at the same energy per nucleon. Hydrogen has <i>a</i> = 1 and helium 0.052. Each heavier element takes its measured ratio to helium at about 1 GeV per nucleon (Mewaldt 1989; column 4 of Table 6), times 0.85.</p>`;
+    h += `<p>The factor (<i>A</i>/<i>Z</i>)<sup>2.78</sup> makes <i>a</i><sub>i</sub> the abundance relative to protons at the same energy per nucleon. Hydrogen has <i>a</i> = 1 and helium 0.05 (Usoskin et al. 2005, from AMS, BESS and CAPRICE: 5% ± 0.2% by number). Each heavier element takes its measured ratio to helium at about 1 GeV per nucleon (Mewaldt 1988; column 4 of Table 6), times 0.88, one factor fitted to the cell-hit rates of section 8.</p>`;
     h += `<h4>2.2 Bent by the Sun</h4><p>The solar wind’s magnetic field costs each particle an energy Φ on its way in. In the force-field approximation, with modulation potential φ in GV,</p>`;
     h += eq(`<i>J</i><sub>i</sub>(<i>T</i>, φ) = <i>J</i><sub>i</sub>(<i>T</i> + Φ) · ${fr('<i>T</i>(<i>T</i> + 2<i>m</i>)', '(<i>T</i> + Φ)(<i>T</i> + Φ + 2<i>m</i>)')} ,&emsp; Φ = ${fr('<i>Z</i>', '<i>A</i>')} φ`);
     h += `<p>The potential follows the 11-year cycle. With <i>p</i> the fraction of the cycle elapsed since solar minimum and a lag of ${P.gcrLagYears} years for the change to reach the cosmic rays,</p>`;
@@ -1869,7 +2139,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     h += solve(`<b>Solved for this mission.</b> φ<sub>min</sub> = ${P.phiMin} MV, φ<sub>max</sub> = ${P.phiMax} MV. Solar activity runs from ${pc(Math.min(...r.act))} to ${pc(Math.max(...r.act))} of maximum during the flight, so φ runs from ${Math.min(...r.phi).toFixed(0)} to ${Math.max(...r.phi).toFixed(0)} MV. For iron (<i>Z</i>/<i>A</i> = ${(fe.Z / fe.A).toFixed(3)}) at 800 MV the energy cost is Φ = ${(800 * fe.Z / fe.A).toFixed(0)} MeV per nucleon; for a proton it is 800 MeV. That is why the Sun removes protons more effectively than iron.`);
     h += `<h4>2.3 Solar storms</h4><p>Storms arrive at random, at a rate proportional to solar activity. Each has a proton fluence above 30 MeV drawn from a lognormal distribution, falling with distance <i>r</i> from the Sun, and a spectrum exponential in rigidity:</p>`;
     h += eq(`<i>N</i><sub>day</sub> ~ Poisson(${fr('ν <i>a</i>(<i>t</i>)', '365.25')}) ,&emsp; <i>F</i><sub>30</sub> = 10<sup> μ + σξ</sup> <i>r</i><sup> −2</sup> ,&emsp; ${fr('d<i>F</i>', 'd<i>P</i>')} = ${fr('<i>F</i><sub>30</sub>', '<i>P</i><sub>0</sub>')} e<sup>−(<i>P</i> − <i>P</i><sub>30</sub>)/<i>P</i><sub>0</sub></sup>`);
-    h += `<p>with ν = ${P.sepRatePeak} per year at maximum, μ = ${P.sepMu}, σ = ${P.sepSigma}, <i>P</i><sub>0</sub> lognormal around ${P.sepR0} MV, and ξ a standard normal number. Helium and heavier nuclei follow the proton spectrum at the same energy per nucleon, scaled by the average composition of large events (Reames 1995).</p>`;
+    h += `<p>with ν = ${P.sepRatePeak} per year at maximum, μ = ${P.sepMu}, σ = ${P.sepSigma}, <i>P</i><sub>0</sub> lognormal around ${P.sepR0} MV, and ξ a standard normal number. μ and σ are the &gt;30 MeV parameters of the JPL fluence model as updated by Glover et al. 2008 and tabulated in ECSS-E-ST-10-04C (Table I-2), which gives 5.4 events per active year; ν, the rate at the peak of this model’s activity curve, and the spectrum hardness <i>P</i><sub>0</sub> are settings of this model with no source. Helium and heavier nuclei follow the proton spectrum at the same energy per nucleon, scaled by the average composition of large events (Reames 1995).</p>`;
     h += solve(`<b>Solved for this mission.</b> ${run.events.length} storms reached the crew. Together they delivered ${sig(run.effSepMSv)} mSv, ${pct(run.effSepMSv / Math.max(1e-9, E))} of the total. The worst, on day ${worstEv.day}, gave ${sig(worstEv.effMSv)} mSv and ${sci(worstEv.marrowGyEq, 2)} Gy-Eq to bone marrow.`);
 
     h += `<h3>3 · Passage through matter</h3><h4>3.1 Energy loss</h4><p>A nucleus loses energy to the electrons of the material at the Bethe rate, in MeV per g/cm²:</p>`;
@@ -1880,7 +2150,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     h += `<h4>3.2 Range</h4><p>Integrating the energy loss gives how much material a nucleus crosses before it stops:</p>`;
     h += eq(`<i>R</i><sub>i</sub>(<i>T</i>) = ∫<sub>0</sub><sup><i>T</i></sup> ${fr('<i>A</i> d<i>T</i>′', '<i>S</i><sub>i</sub>(<i>T</i>′)')}`);
     h += solve(`<b>Solved.</b> A 100 MeV proton has a range of ${V.r100.toFixed(2)} g/cm² in water (reference tables: 7.72). Iron at 1 GeV per nucleon has a range of ${Rfe.toFixed(1)} g/cm² in ${matL}. To cross the ${X} g/cm² hull at all, iron needs at least ${need[FE].toFixed(0)} MeV per nucleon and a proton ${need[0].toFixed(0)} MeV.`);
-    h += `<h4>3.3 Nuclear collisions</h4><p>Long before most heavy nuclei stop, they hit a nucleus of the shield and break up. Cross-sections in millibarns for a nucleus of mass <i>A</i><sub>p</sub> on a target <i>A</i><sub>t</sub> (Bradt–Peters) and for a proton on a nucleus (Letaw):</p>`;
+    h += `<h4>3.3 Nuclear collisions</h4><p>Long before most heavy nuclei stop, they hit a nucleus of the shield and break up. Cross-sections in millibarns for a nucleus of mass <i>A</i><sub>p</sub> on a target <i>A</i><sub>t</sub> (the Bradt–Peters form with the parameters Westfall et al. 1979 fitted to 1.88 GeV per nucleon iron, <i>r</i><sub>0</sub> = 1.35 fm and <i>b</i> = 0.83) and for a proton on a nucleus (Letaw, Silberberg &amp; Tsao 1983, equation 2):</p>`;
     h += eq(`σ<sub>AA</sub> = 57.26 (<i>A</i><sub>p</sub><sup>1/3</sup> + <i>A</i><sub>t</sub><sup>1/3</sup> − 0.83)<sup>2</sup> ,&emsp; σ<sub>pA</sub> = 45 <i>A</i><sup>0.7</sup> [1 + 0.016 sin(5.3 − 2.63 ln <i>A</i>)]`);
     h += eq(`λ<sub>i</sub> = ${fr('<i>M</i>', '<i>N</i><sub>A</sub> Σ<sub>t</sub> <i>n</i><sub>t</sub> σ<sub>it</sub>')}`);
     h += `<p>λ is the mean free path in g/cm², <i>M</i> the molar mass of the material and <i>n</i><sub>t</sub> the atoms of each kind per molecule. For protons λ is multiplied by 1.6, because a proton that collides usually carries on as a fast nucleon.</p>`;
@@ -1899,7 +2169,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     h += eq(`⟨<i>D</i>⟩<sub>surface</sub> = ½ ∫<sub>0</sub><sup>1</sup> <i>D</i>(${fr('<i>x</i><sub>atm</sub>', 'μ')}) dμ ≈ ½ Σ<sub>n=1</sub><sup>3</sup> <i>w</i><sub>n</sub> <i>D</i>(${fr('<i>x</i><sub>atm</sub>', 'μ<sub>n</sub>')})`);
     h += `<h4>3.6 Secondary radiation</h4><p>The equation above carries each nucleus and the pieces it breaks into. It does not carry what fast protons and helium knock out of the shield and the body: neutrons, pions, recoiling target nuclei. Their dose is represented by one source term that grows with the energy of the light ions and builds up over the first 10 g/cm² of material:</p>`;
     h += eq(`Σ = (1 − e<sup>−<i>x</i>/10</sup>) ∫ φ<sub>H,He</sub> <i>S</i> ${fr('<i>T</i><sup> 2</sup>', '<i>T</i><sup> 2</sup> + 400<sup>2</sup>')} d<i>T</i> ,&emsp; <i>D</i><sub>sec</sub> = <i>c</i><sub>D</sub> Σ ,&emsp; <i>H</i><sub>sec</sub> = <i>c</i><sub>H</sub> Σ`);
-    h += solve(`<b>Solved.</b> Behind Curiosity’s shielding the transported particles give ${cal.rawD.toFixed(3)} mGy/day and ${cal.rawH.toFixed(3)} mSv/day. Curiosity measured 0.47 and 1.8. Closing the gap fixes <i>c</i><sub>D</sub> = ${cal.cD.toFixed(2)} and <i>c</i><sub>H</sub> = ${cal.cH.toFixed(2)}. On this mission the term supplies ${secE.toFixed(0)} of the ${E.toFixed(0)} mSv (${pc(secE / E)}). The transported particles explain ${pc(cal.rawH / 1.8)} of what Curiosity measured, so this is the least certain part of the model.`);
+    h += solve(`<b>Solved.</b> Behind Curiosity’s shielding the transported particles give ${cal.rawD.toFixed(3)} mGy/day and ${cal.rawH.toFixed(3)} mSv/day. Curiosity measured 0.48 ± 0.08 and 1.84 ± 0.30 (Hassler et al. 2014, Table 1). Closing the gap fixes <i>c</i><sub>D</sub> = ${cal.cD.toFixed(2)} and <i>c</i><sub>H</sub> = ${cal.cH.toFixed(2)}. On this mission the term supplies ${secE.toFixed(0)} of the ${E.toFixed(0)} mSv (${pc(secE / E)}). The transported particles explain ${pc(cal.rawH / 1.8)} of what Curiosity measured, so this is the least certain part of the model.`);
 
     h += `<h3>4 · From flux to dose</h3><p>At each organ depth the absorbed dose rate (Gy/s), the dose equivalent (Sv/s) and the effective dose are</p>`;
     h += eq(`<i>D</i> = 1.602×10<sup>−10</sup> Σ<sub>i</sub> ∫ φ<sub>i</sub>(<i>T</i>) <i>S</i><sub>i</sub>(<i>T</i>) d<i>T</i> ,&emsp; <i>H</i> = 1.602×10<sup>−10</sup> Σ<sub>i</sub> ∫ φ<sub>i</sub> <i>S</i><sub>i</sub> <i>Q</i>(<i>L</i>) d<i>T</i>`);
@@ -1914,7 +2184,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
 
     h += `<h3>6 · Biology</h3><h4>6.1 Tissue injury and repair</h4><p>Each organ carries an injury <i>I</i> in Gy-Eq that grows with each day’s weighted dose <i>G</i> and decays as tissue repairs, with time constant τ (30 days for marrow and skin; no repair for lens and heart):</p>`;
     h += eq(`<i>I</i>(<i>t</i> + 1) = <i>I</i>(<i>t</i>) e<sup>−1/τ</sup> + <i>G</i>(<i>t</i>)`);
-    h += `<p>A first clinical effect is expected when the peak of <i>I</i> passes the organ’s onset dose, and failure when it passes the failure dose.</p>`;
+    h += `<p>A first clinical effect is expected when the peak of <i>I</i> passes the organ’s onset dose, and failure when it passes the failure dose. The onset doses are ICRP Publication 118 thresholds: skin 2 Gy (early reddening), lens 0.5, marrow 0.5, heart 0.5, brain 1.5 (middle of its 1–2 Gy for cognitive defects) and kidneys 7 (renal failure, 7–8 Gy acute). ICRP 118 gives no acute liver threshold, so the liver’s 5 has no source. The failure doses are illustrative settings of this model and are not from ICRP 118; marrow failure is the LD50, about 4 Gy without medical care (ICRP 103). The organ weights use ICRP 103 values for skin, marrow and brain; heart, liver and kidneys stand in for all other deep organs, a grouping made for this model. The repair times are assumptions.</p>`;
     h += tbl(['Organ', 'Depth g/cm²', 'Weight', 'Absorbed mGy', 'Dose eq. mSv', 'Peak unrepaired Gy-Eq', 'Onset Gy-Eq', '% of onset', 'Failure Gy-Eq', '% of failure'], S.ORGANS.map((d, k) => { const x = o[k], fail = d.key === 'marrow' ? P.ld50 : d.fail; return ['§' + d.label, d.depth, d.w, (x.doseGy * 1e3).toFixed(0), (x.doseEqSv * 1e3).toFixed(0), x.peakInjury.toFixed(3), d.onset, pc(x.peakInjury / d.onset), fail, pc(x.peakInjury / fail)]; }), 'Table 3. Every organ, solved for this mission. Weight is the organ’s share of the effective dose.');
     h += `<h4>6.2 Acute radiation death</h4><p>Crew member <i>c</i> dies when sensitivity times marrow injury passes a personal lethal dose. Both vary between people:</p>`;
     h += eq(`<i>s</i><sub>c</sub> <i>I</i><sub>marrow</sub> &gt; <i>L</i><sub>c</sub> ,&emsp; <i>L</i><sub>c</sub> = LD<sub>50</sub> e<sup>σξ</sup> ,&emsp; <i>s</i><sub>c</sub> = e<sup>0.15ξ′</sup> &emsp;⇒&emsp; <i>P</i>(death) = Φ(${fr('ln(<i>I</i><sub>peak</sub> / LD<sub>50</sub>)', '√<span class="rt">σ<sup>2</sup> + 0.15<sup>2</sup></span>')})`);
@@ -1940,31 +2210,26 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     h += `<h3>8 · Checks against published data</h3><p>These are recomputed in this page from the same code that flies the mission.</p>`;
     h += tbl(['Check', 'Published', 'Model', 'Fitted?'], [
       ['§Proton range in water, 100 MeV and 1 GeV', '7.72, 325 g/cm²', `${V.r100.toFixed(2)}, ${V.r1000.toFixed(0)}`, '§no'],
-      ['§Yearly hits on a cell nucleus behind 4 g/cm² aluminum + 5 g/cm² tissue, solar minimum: protons, helium', '~122, ~12', `${V.hits[0].toFixed(0)}, ${V.hits[1].toFixed(1)}`, '§no'],
-      ['§Same: Z 3–9, 10–16, 17–25, 26–28 (Curtis &amp; Letaw 1989)', '0.67, 0.105, 0.016, 0.0099', `${V.hits[2].toFixed(2)}, ${V.hits[3].toFixed(3)}, ${V.hits[4].toFixed(3)}, ${V.hits[5].toFixed(4)}`, '§one common factor'],
-      ['§Curiosity, cruise to Mars: mGy/day, mSv/day', '0.47, 1.8', '0.47, 1.80', '§yes, two constants'],
+      ['§Yearly hits on a cell nucleus behind 4 g/cm² aluminum + 5 g/cm² tissue, solar minimum: protons, helium', '~122, ~12 (once every 3 days, once a month)', `${V.hits[0].toFixed(0)}, ${V.hits[1].toFixed(1)}`, '§no'],
+      ['§Same: Z 3–9, 10–16, 17–25, 26–28. Mean hits from the published chance of at least one hit a year, 0.49, 0.10, 0.016, 0.0099 (Curtis &amp; Letaw 1989)', '0.67, 0.105, 0.016, 0.0099', `${V.hits[2].toFixed(2)}, ${V.hits[3].toFixed(3)}, ${V.hits[4].toFixed(3)}, ${V.hits[5].toFixed(4)}`, '§one common factor'],
+      ['§Curiosity, cruise to Mars: mGy/day, mSv/day', '0.48, 1.84', '0.48, 1.84', '§yes, two constants'],
       ['§Curiosity, Mars surface: mGy/day, mSv/day', '0.21, 0.64', `${V.surfD.toFixed(2)}, ${V.surfH.toFixed(2)}`, '§no'],
-      ['§August 1972-class storm, marrow dose behind 5 g/cm² aluminum', '0.3–0.5 Gy', `${V.sep.toFixed(2)} Gy (${V.sepP.toFixed(2)} from protons alone)`, '§no'],
+      ['§August 1972-class storm, marrow dose behind 5 g/cm² aluminum', 'about 0.5 Gy (Wilson et al.)', `${V.sep.toFixed(2)} Gy (${V.sepP.toFixed(2)} from protons alone)`, '§no'],
       ['§Sum of per-element doses ÷ mission total', '1', (sumIon('E', 0, SEC) / E).toFixed(4), '§no'],
     ], 'Table 8. Validation. The Mars surface row is the strongest test: nothing in the model was adjusted to it.');
 
     h += paperLate();
-    h += `<h3>10 · Conclusions</h3><p><b>Acute death: excluded.</b> Marrow injury peaks at ${pc(marrow.peakInjury / P.ld50)} of the lethal dose. <b>Organ failure: excluded.</b> No organ passes ${pc(Math.max(...o.map((x) => x.failFrac)))} of its failure dose; heart, liver and kidneys reach ${['heart', 'liver', 'kidneys'].map((k) => pc(o.find((x) => x.key === k).failFrac)).join(', ')}. <b>First clinical effects: ${o.some((x) => x.onsetExceeded) ? 'expected in ' + o.filter((x) => x.onsetExceeded).map((x) => x.label.toLowerCase()).join(', ') : 'not reached, but close'}.</b> The lens ends at ${pc(o[1].peakInjury / S.ORGANS[1].onset)} of the cataract threshold. <b>Cancer: not excluded.</b> ${E.toFixed(0)} mSv adds about ${pct(run.reidMean)} to lifetime fatal-cancer risk and is ${E > 600 ? 'over' : 'under'} NASA’s 600 mSv career limit.</p><p>The hypothesis that iron is too infrequent to cause organ failure is supported: ${pct(1 - Math.exp(-feHit))} of nuclei are ever hit, and iron delivers ${pct((I.gcr.E[FE][n] + I.sep.E[FE][n]) / E)} of the dose directly. The mechanism is sparsity, not FLASH. The hypothesis that there are no cancer mutations is not supported: each iron traversal is exactly the kind of clustered damage that can mutate a surviving cell, and with ${big((I.gcr.flu[FE][n] + I.sep.flu[FE][n]) * S.BODY_AREA)} iron nuclei through each body there are many such cells.</p>`;
-    h += `<h3>11 · Limits</h3><p>The secondary-radiation term is fitted, not transported; full transport codes assign less dose to it and more to heavy ions than Table 7 does, so the per-element doses there are lower bounds and the hit counts are the firmer numbers. Fragment yields follow a smooth rule. Geometry is one-dimensional. Each iron core hit is accompanied by energetic electrons that reach 10–30 neighbouring nuclei at low dose (Curtis), which the hit counts leave out. Effects of heavy ions on the brain and heart at these doses are open research, and the thresholds used here are conventional ones. The abundance table was read from a scanned paper. This is a physics argument, not medical clearance.</p>`;
-    h += `<h3>References</h3><p class="refs">Burger, Potgieter &amp; Heber 2000; Usoskin et al. 2005 (interstellar spectrum, force field) · Mewaldt 1989, Elemental Composition and Energy Spectra of Galactic Cosmic Rays, NASA · Reames 1995, 2014 (solar-storm composition) · Bradt &amp; Peters 1950; Letaw, Silberberg &amp; Tsao 1983 (cross-sections) · Curtis &amp; Letaw 1989 (cell-nucleus hit rates) · Zeitlin et al. 2013; Hassler et al. 2014; Guo et al. 2015 (Curiosity dose measurements) · Feynman et al. 1993, JPL solar proton fluence model; ECSS-E-ST-10-04C · ICRP Publication 60 (quality factor); ICRP 118 (tissue reactions); NCRP 132 · NASA-STD-3001 (crew limits)</p>`;
+    h += paperShield();
+    h += `<h3>11 · Conclusions</h3><p><b>Acute death: excluded.</b> Marrow injury peaks at ${pc(marrow.peakInjury / P.ld50)} of the lethal dose. <b>Organ failure: excluded.</b> No organ passes ${pc(Math.max(...o.map((x) => x.failFrac)))} of its failure dose; heart, liver and kidneys reach ${['heart', 'liver', 'kidneys'].map((k) => pc(o.find((x) => x.key === k).failFrac)).join(', ')}. <b>First clinical effects: ${o.some((x) => x.onsetExceeded) ? 'expected in ' + o.filter((x) => x.onsetExceeded).map((x) => x.label.toLowerCase()).join(', ') : 'not reached, but close'}.</b> The lens ends at ${pc(o[1].peakInjury / S.ORGANS[1].onset)} of the cataract threshold. <b>Cancer: not excluded.</b> ${E.toFixed(0)} mSv adds about ${pct(run.reidMean)} to lifetime fatal-cancer risk and is ${E > 600 ? 'over' : 'under'} NASA’s 600 mSv career limit.</p><p>The hypothesis that iron is too infrequent to cause organ failure is supported: ${pct(1 - Math.exp(-feHit))} of nuclei are ever hit, and iron delivers ${pct((I.gcr.E[FE][n] + I.sep.E[FE][n]) / E)} of the dose directly. The mechanism is sparsity, not FLASH. The hypothesis that there are no cancer mutations is not supported: each iron traversal is exactly the kind of clustered damage that can mutate a surviving cell, and with ${big((I.gcr.flu[FE][n] + I.sep.flu[FE][n]) * S.BODY_AREA)} iron nuclei through each body there are many such cells.</p>`;
+    h += `<h3>12 · Limits</h3><p>The secondary-radiation term is fitted, not transported; full transport codes assign less dose to it and more to heavy ions than Table 7 does, so the per-element doses there are lower bounds and the hit counts are the firmer numbers. Fragment yields follow a smooth rule. Geometry is one-dimensional. Each iron core hit is accompanied by energetic electrons that reach 10–30 neighbouring nuclei at low dose (Curtis), which the hit counts leave out. Effects of heavy ions on the brain and heart at these doses are open research, and the thresholds used here are conventional ones. The abundance table was read from a scanned paper and re-read against the page image. Organ failure doses, the liver threshold, the storm spectrum hardness and the proton–proton cross-section are this model’s own settings with no source. The cruise shield of section 10 inherits the fitted secondary term, so its gain beyond about 50 g/cm² is an upper bound, and the propellant to carry its mass is not modelled. This is a physics argument, not medical clearance.</p>`;
+    h += `<h3>References</h3><p class="refs">Usoskin, Alanko-Huotari, Kovaltsov &amp; Mursula 2005, <a href="https://cosmicrays.oulu.fi/phi/2005JA011250.pdf">Heliospheric modulation of cosmic rays: Monthly reconstruction for 1951–2004</a>, J. Geophys. Res. 110:A12108 (interstellar spectrum, equation 2; helium ratio 0.05; force field). It restates the proton spectrum of Burger, Potgieter &amp; Heber 2000, J. Geophys. Res. 105:27447, which was not opened · Mewaldt 1988, <a href="https://ntrs.nasa.gov/citations/19890019095">Elemental Composition and Energy Spectra of Galactic Cosmic Rays</a>, in Interplanetary Particle Environment, JPL Publication 88-28, pp. 121–132 (Table 1) · Reames 2014, <a href="https://arxiv.org/abs/1306.2246">Element Abundances in Solar Energetic Particles and the Solar Corona</a>, Solar Physics 289:977, Table 1, which reprints the composition of Reames 1995, Adv. Space Res. 15(7):41 (not opened) · Letaw, Silberberg &amp; Tsao 1983, Proton-nucleus total inelastic cross sections: an empirical formula for E &gt; 10 MeV, Astrophys. J. Suppl. 51:271 (equation 2) · Westfall et al. 1979, <a href="https://escholarship.org/uc/item/04b0v42b">Fragmentation of relativistic <sup>56</sup>Fe</a>, Phys. Rev. C 19:1309, read as preprint LBL-7162 (nucleus–nucleus parameters, equation 16). The form is that of Bradt &amp; Peters 1950, Phys. Rev. 77:54, which was not opened · Curtis &amp; Letaw 1989, Galactic cosmic rays and cell-hit frequencies outside the magnetosphere, Adv. Space Res. 9(10):293 (abstract read); its hit table as reprinted in Curtis 2013, <a href="https://three.jsc.nasa.gov/articles/TracksinSpace.pdf">Fluence Rates, Delta Rays and Cell Nucleus Hit Rates from Galactic Cosmic Rays</a>, NASA THREE (also: no more than 10–30 neighbouring nuclei are reached by a delta ray per iron core hit) · Zeitlin et al. 2013, Measurements of Energetic Particle Radiation in Transit to Mars on the Mars Science Laboratory, Science 340:1080 (<a href="https://www.science.org/doi/suppl/10.1126/science.1235989/suppl_file/zeitlin.sm.pdf">supplement</a> read: shielding distribution, 635 MV; main text not opened) · Hassler et al. 2014, Mars’ Surface Radiation Environment Measured with the Mars Science Laboratory’s Curiosity Rover, Science 343:1244797 (cruise 0.48 ± 0.08 mGy/day and 1.84 ± 0.30 mSv/day; surface 0.210 ± 0.040 and 0.64 ± 0.12 at about 577 MV under 21 g/cm² of air) · Guo et al. 2015, <a href="https://arxiv.org/abs/1503.06631">Variations of dose rate observed by MSL/RAD in transit to Mars</a>, Astron. Astrophys. 577:A58 · ECSS-E-ST-10-04C, Space environment, <a href="https://spenvis.oma.be/ecss/e_st_10_04c/ecss_20_08_02.htm">Annex I, Table I-2</a> (storm fluence parameters of the JPL model, Feynman et al. 1993, J. Geophys. Res. 98:13281, as updated by Glover et al. 2008, Adv. Space Res. 42:1564; neither paper opened) · ICRP Publication 60, 1991 (quality factor; the formula was read in the glossary of ICRP Publication 103, 2007, Ann. ICRP 37(2–4), which also gives the 5% per Sv fatal risk coefficient, paragraph 87, the tissue weights, Table 3, and an LD50 of about 4 Gy, Annex A) · ICRP Publication 118, 2012, Ann. ICRP 41(1/2) (tissue reaction thresholds) · NASA-STD-3001 Volume 1 Revision C, 2023, <a href="https://standards.nasa.gov/sites/default/files/standards/NASA/C//nasa-std-3001-vol-1-rev-c-signature.pdf">Table 4.8-1</a> (organ limits) and NASA OCHMO, <a href="https://www.nasa.gov/wp-content/uploads/2023/03/radiation-protection-technical-brief-ochmo.pdf">Design for Ionizing Radiation Protection</a>, technical brief OCHMO-TB-020 Rev E, 2022 (600 mSv career limit, 250 mSv storm design limit) · NIST <a href="https://physics.nist.gov/PhysRefData/Star/Text/PSTAR.html">PSTAR</a> (proton ranges in water) · Wilson et al., <a href="https://ntrs.nasa.gov/citations/20040100724">Biological Response to SPE Exposures</a>, NASA NTRS 20040100724 (August 1972 storm: about 0.5 Gy to blood-forming organs behind 5 g/cm²) · Norman, Clowdsley, Slaba, Heilbronn, Zeitlin et al. 2017, Early Results from the Advanced Radiation Protection Thick GCR Shielding Project, Applied Space Environments Conference (ASEC) 2017, Huntsville, AL, 15–19 May 2017, <a href="https://ntrs.nasa.gov/citations/20170005580">NASA NTRS 20170005580</a> · Slaba &amp; Clowdsley 2015, <a href="https://ccmc.gsfc.nasa.gov/publicData/SWxWorkshops/2015/Slaba1_radhazard_gsfc-swrc_sep2015_tcs.pdf">Radiation Hazard for Deep Space Human Exploration</a>, NASA Langley Research Center, talk at the 7th Space Weather and NASA Robotic Mission Ops Workshop, Goddard Space Flight Center, 29–30 September 2015 · Heiken, Vaniman &amp; French (eds.) 1991, Lunar Sourcebook: <a href="https://www.lpi.usra.edu/publications/books/lunar_sourcebook/pdf/Chapter07.pdf">chapter 7</a>, The Lunar Regolith, Table 7.15 (soil compositions; soil defined as the fraction finer than 1 cm); <a href="https://www.lpi.usra.edu/publications/books/lunar_sourcebook/pdf/Chapter09.pdf">chapter 9</a>, Physical Properties of the Lunar Surface (bulk density) · NIST STAR database, <a href="https://physics.nist.gov/cgi-bin/Star/compos.pl?matno=245">material composition pages</a> (mean excitation energies; silicon dioxide 139.2 eV) · Korotev, <a href="https://sites.wustl.edu/meteoritesite/items/the-chemical-composition-of-lunar-soil/">The chemical composition of lunar soil</a>, Washington University in St. Louis · Gaier 2005, The Effects of Lunar Dust on EVA Systems During the Apollo Missions, NASA/TM—2005-213610, <a href="https://ntrs.nasa.gov/citations/20050160460">NTRS 20050160460</a> · NASA Space Science Data Coordinated Archive, <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html">Moon</a> and <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html">Earth</a> fact sheets (escape velocities) · NASA Jet Propulsion Laboratory 2004, <a href="https://www.jpl.nasa.gov/news/press_kits/merlandings.pdf">Mars Exploration Rover Landings press kit</a> (Vectran airbag cloth) · space.com, 19 May 2025, <a href="https://www.space.com/astronomy/moon/moon-mining-machine-interlune-unveils-helium-3-harvester-prototype-photo">Moon mining machine: Interlune unveils helium-3 harvester prototype</a></p>`;
     const host = $('paper'), keep = host.parentNode.scrollTop; host.innerHTML = h; host.parentNode.scrollTop = keep; paperDirty = false;
   }
 
   // ---------- slides: the deck, live ----------
-  // Same 18 slides as iron-rain-deck.pptx (python3 deck.py), which is a snapshot of the default mission; here every number
-  // except the lunar-ice study is recomputed from the settings on screen.
-  // Lunar-ice study, default mission only (node ice.js -> ice-results.json). Rows: [g/cm2 per covered face, two cruises mSv,
-  // whole mission mSv, ice tonnes, cancer REID %]. A = long faces open, B = end caps open, ALL6 = all six faces.
-  const ICE_STUDY = {
-    A: [[0, 501.1, 739.1, 0, 3.8], [10, 459.3, 697.4, 12, 3.58], [25, 415.1, 653.2, 32, 3.36], [50, 367.3, 605.3, 66, 3.11], [75, 336.4, 574.4, 102, 2.96], [100, 315.3, 553.3, 141, 2.85], [150, 289.9, 527.9, 226, 2.72], [200, 276.7, 514.7, 321, 2.66], [300, 265.6, 503.6, 541, 2.6]],
-    B: [[0, 501.1, 739.1, 0, 3.8], [10, 433.2, 671.3, 17, 3.44], [25, 360.8, 598.9, 43, 3.07], [50, 281.1, 519.1, 91, 2.67], [75, 228.5, 466.5, 144, 2.4], [100, 192, 430, 201, 2.22], [150, 147.2, 385.2, 331, 1.99], [200, 123.3, 361.3, 481, 1.87], [300, 102.9, 340.9, 838, 1.76]],
-    ALL6: [[0, 501.1, 739.1, 0, 3.8], [10, 424.6, 662.6, 21, 3.4], [25, 341.1, 579.2, 56, 2.97], [50, 246.6, 484.6, 122, 2.49], [75, 182.2, 420.3, 200, 2.16], [100, 136.3, 374.3, 290, 1.93], [150, 77.8, 315.8, 512, 1.63], [200, 45.2, 283.2, 794, 1.47], [300, 15.8, 253.8, 1567, 1.32]],
-  };
+  // Same 19 slides as iron-rain-deck.pptx (python3 deck.py), which is a snapshot of the default mission; here every number
+  // is recomputed from the settings on screen. The cruise-shield slides (14 to 17) use the lazy method comparison (cmp).
+  const SHIELD_SLIDES = [13, 14, 15, 16]; // zero-based: slides 14 to 17
   const deck = { i: 0, n: 0, dirty: true, sweep: null, sweepToken: 0, sweepBusy: false };
   const HAB = [0, 10, 100, 200, 300]; // g/cm2 of regolith over the Mars habitat
   /** Re-fly the mission at each regolith thickness, one per tick (each needs new surface transport tables, ~1 s). */
@@ -1982,8 +2247,9 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       if (deck.sweep.length < HAB.length) setTimeout(step, 80); else deck.sweepBusy = false;
     }, 600);
   }
-  function showSlide(i) {
+  function showSlide(i, user) {
     deck.i = clamp(i, 0, deck.n - 1);
+    if (user && SHIELD_SLIDES.includes(deck.i)) ensureCompare(); // arriving on a shield slide computes it, with the notice
     const host = $('deckStage');
     [...host.children].forEach((el, k) => { el.hidden = k !== deck.i; });
     [...$('deckDots').children].forEach((b, k) => b.setAttribute('aria-current', k === deck.i));
@@ -2012,10 +2278,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     const vt = verdictNow || { title: 'Verdict' }, lens = onset('lens'), heartOn = onset('heart'), over = E > 600;
     const ends = [0, m.tofOut, Math.min(n, m.tofOut + m.stay), n], legs = [['Out', m.tofOut, ''], ['Mars surface', m.stay, 'surf']].concat(m.round ? [['Back', m.tofBack, '']] : []);
     const legE = legs.map((_, k) => run.rec.E[ends[k + 1]] - run.rec.E[ends[k]]);
-    const surfNow = legE[1] || 0, cruiseNow = E - surfNow;
     const sw = (h) => (deck.sweep || []).find((x) => x.h === h);
-    const iceRow = (g, k) => ICE_STUDY[g].find((r) => r[0] === k), B75 = iceRow('B', 75), B100 = iceRow('B', 100), A100 = iceRow('A', 100), ALL100 = iceRow('ALL6', 100), C0 = ICE_STUDY.B[0][1];
-    const iceNow = E - cruiseNow * (1 - B100[1] / C0), both = sw(300) ? iceNow - surfNow + sw(300).surface : null;
     const pan = (inner, style) => `<div class="pan"${style ? ` style="${style}"` : ''}>${inner}</div>`;
     const stat = (cls, v, l, col) => `<div><div class="n ${cls || ''}"${col ? ` style="color:${col}"` : ''}>${v}</div><div class="lb">${l}</div></div>`;
     const bar = (w, col) => `<b style="width:${Math.max(0.4, w).toFixed(2)}%;background:${col}"></b>`;
@@ -2032,7 +2295,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       <div class="t1h">IRON RAIN</div>
       <p class="tx" style="font-size:2em;line-height:1.3">Can a crew fly to Mars and back through the galaxy’s cosmic rays, and come home healthy?</p>
       <div class="slB c3" style="margin:0;gap:1.4em">${pan(stat('m', `${f0(E)} mSv`, `effective dose, ${n}-day mission`))}${pan(stat('m', String(deaths), `acute deaths in ${crewSim.toLocaleString()} simulated crew`, deaths ? C.red : C.green))}${pan(stat('m', '+' + pc(cancer), 'lifetime risk of fatal cancer', C.amber))}</div>
-      <div class="cap">Launch ${P.departure} · live from the settings on screen</div></div>`);
+      <div><div style="font-size:1.5em;color:var(--ink)">Sandra Vermeulen, Zach Perry</div><div class="cap">Launch ${P.departure} · live from the settings on screen</div></div></div>`);
 
     // 2 question
     add('01 · The question', 'Three ways radiation can end a mission', `<div class="slB c4">${[
@@ -2048,7 +2311,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
       const t = Math.min(1, Math.max(0, Math.log10(Math.max(1e-6, dose[s]) / dmax) / 3 + 1)), fe = s === FE;
       return `<div style="border:1px solid ${fe ? C.fe : 'rgba(255,255,255,.12)'};border-radius:.6em;padding:.55em .7em;background:rgba(255,255,255,${(0.03 + 0.12 * t).toFixed(3)})"><div class="mono dim" style="font-size:.8em">${sp.Z}</div><div style="font-size:1.6em;${fe ? 'color:' + C.fe : ''}">${sp.name}</div><div class="mono dim" style="font-size:.85em">${sig(dose[s])}</div></div>`;
     }).join('')}</div>`)}<div class="stack">${[
-      ['28', 'elements carried one by one, with measured abundances (Mewaldt 1989)', ''],
+      ['28', 'elements carried one by one, with measured abundances (Mewaldt 1988)', ''],
       [`1 in ${big(1 / feShare)}`, 'particles reaching the body is iron, forged in supernovae', C.fe],
       ['676×', 'denser ionisation than a proton at the same speed (26²)', C.fe],
       ['+20 ions', 'protons plus helium to nickel in solar storms (JPL statistics)', '']].map(([a, b, c]) => stat('', a, b, c)).join('')}</div></div>`);
@@ -2057,16 +2320,16 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     add('03 · The model', 'Physics first, fitted once, checked on Mars', `<div class="slB c4" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:1.6em">${[
       ['Source', '28 spectra, solar modulation'], ['Transport', 'Bethe stopping, nuclear break-up'], ['Secondaries', 'neutrons, pions: fitted once'], ['Mission', 'Lambert orbits, JPL storms'], ['Biology', '7 organs, Q, RBE, repair, risk']].map(([t, b], k) => `<div><div class="mono" style="width:2.6em;height:2.6em;border:1px solid var(--ink-2);border-radius:50%;display:grid;place-items:center;font-size:1.2em">${k + 1}</div><div style="font-size:1.45em;font-weight:600;margin-top:.8em">${t}</div><div class="lb">${b}</div></div>`).join('')}</div>
       <div class="slB c2" style="margin-top:2.4em">${pan(`<table><thead><tr><th>Check</th><th>Measured</th><th>Model</th><th>Fitted?</th></tr></thead><tbody>
-        <tr><td>Curiosity cruise, mGy/d · mSv/d</td><td class="m">0.47 · 1.8</td><td class="m">0.47 · 1.8</td><td class="m dim">yes</td></tr>
+        <tr><td>Curiosity cruise, mGy/d · mSv/d</td><td class="m">0.48 · 1.84</td><td class="m">0.48 · 1.84</td><td class="m dim">yes</td></tr>
         <tr><td>Curiosity Mars surface, mGy/d · mSv/d</td><td class="m">0.21 · 0.64</td><td class="m">${V.surfD.toFixed(2)} · ${V.surfH.toFixed(2)}</td><td class="m ok">no</td></tr>
         <tr><td>Iron hits per nucleus per year</td><td class="m">0.0099</td><td class="m">${V.hits[5].toFixed(4)}</td><td class="m dim">scale</td></tr>
         <tr><td>Proton range in water, 100 MeV, g/cm²</td><td class="m">7.72</td><td class="m">${V.r100.toFixed(2)}</td><td class="m ok">no</td></tr></tbody></table>`)}
-        ${pan(`<div class="eb">Paper view</div><div class="n m">26 equations</div><p class="tx" style="margin:.6em 0 1.4em">each followed by its solved numbers, plus tables for every element, organ and crew member.</p><button class="btn" data-go="paper">Open the Paper view</button>`)}</div>`);
+        ${pan(`<div class="eb">Paper view</div><div class="n m">30 equations</div><p class="tx" style="margin:.6em 0 1.4em">each followed by its solved numbers, plus tables for every element, organ and crew member.</p><button class="btn" data-go="paper">Open the Paper view</button>`)}</div>`);
 
     // 5 mission
     add('04 · The mission', `${n} days${m.round && m.stay > m.tofOut + m.tofBack ? ', most of them on Mars' : ''}`, `<div style="display:flex;justify-content:space-between;margin-top:2.6em" class="mono dim"><span style="font-size:1.15em">${P.departure}</span><span style="font-size:1.15em">${S.isoFromDay(m.d0 + n)}</span></div>
       <div class="tl" style="margin-top:.6em">${legs.map((l, k) => l.concat(legE[k])).filter((l) => l[1] > 0).map(([t, d, c, e]) => `<div style="flex:${d}"><span class="tseg ${c}">${t.toUpperCase()} · ${d} D</span><div class="n m" style="margin-top:.8em">${f0(e)} mSv</div><div class="lb">${(e / Math.max(1, d)).toFixed(2)} mSv per day</div></div>`).join('')}</div>
-      <div class="slB c4" style="margin-top:3em">${[[String(crewN), 'crew, each a nominal 45-year-old'], [`${P.shieldThickness} g/cm²`, `${S.MATERIALS[P.shieldMaterial].label.toLowerCase()} hull`], [`+${P.shelterExtra} g/cm²`, `polyethylene storm shelter, used ${pc(P.shelterCompliance)} of the time`], [`${P.habThickness} g/cm²`, `regolith over the Mars habitat, under ${P.atmColumn} g/cm² of CO₂ air`]].map(([a, b]) => pan(stat('m', a, b))).join('')}</div>`);
+      <div class="slB c4" style="margin-top:3em">${[[String(crewN), 'crew, each a nominal 45-year-old'], [`${P.shieldThickness} g/cm²`, `${S.MATERIALS[P.shieldMaterial].label.toLowerCase()} hull` + (env.shield ? `, plus ${env.shield.gcm2} g/cm² of ${matName(env.shield.key)} in flight${env.shield.bothLegs ? '' : ' (outbound only)'}` : '')], [`+${P.shelterExtra} g/cm²`, `polyethylene storm shelter, used ${pc(P.shelterCompliance)} of the time`], [`${P.habThickness} g/cm²`, `regolith over the Mars habitat, under ${P.atmColumn} g/cm² of CO₂ air`]].map(([a, b]) => pan(stat('m', a, b))).join('')}</div>`);
 
     // 6 verdict
     const scale = Math.max(600, E) * 1.12;
@@ -2122,56 +2385,81 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     const s10 = sw(10), s300 = sw(300), smax = Math.max(1, ...(deck.sweep || []).map((x) => x.surface)) * 1.15;
     add('12 · Shielding on Mars', 'Bury the habitat', `<div class="slB c2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div><div class="cols">${HAB.map((h) => { const r = sw(h); return `<div>${r ? f0(r.surface) : dash}<b style="height:${r ? (100 * r.surface) / smax : 0}%;background:${h === 300 ? C.green : h === 0 ? '#8a8a8a' : '#d9d9d9'}"></b></div>`; }).join('')}</div>
       <div class="colx">${HAB.map((h) => `<span>${h}${h === P.habThickness ? ' (now)' : ''}${h >= 100 ? ` · ${(h / 150).toFixed(1).replace(/\.0$/, '')} m` : ''}</span>`).join('')}</div><div class="cap">Regolith over the habitat, g/cm² · depth. Effective dose on the surface, mSv, ${m.stay}-day stay${deck.sweep && deck.sweep.length < HAB.length ? ' · re-flying…' : ''}</div></div>
-      <div class="stack">${stat('m', `${P.atmColumn} vs 1,030`, 'g/cm² of air overhead on Mars vs Earth; no global magnetic field')}${stat('m', s10 && s300 ? `${f0(s10.mission)} → ${f0(s300.mission)}` : dash, 'mSv for the whole mission, 10 → 300 g/cm² (2 m) of regolith', C.green)}${stat('m', s10 && s300 ? '−' + pc(1 - s300.surface / Math.max(1e-9, s10.surface)) : dash, 'surface dose; the cruises are untouched')}</div></div>`);
+      <div class="stack">${stat('m', `${P.atmColumn} vs 1,030`, 'g/cm² of air overhead on Mars vs Earth; no global magnetic field')}${stat('m', s10 && s300 ? `${f0(s10.mission)} → ${f0(s300.mission)}` : dash, 'mSv for the whole mission, 10 → 300 g/cm² (2 m) of regolith', C.green)}${stat('m', s10 && s300 ? '−' + pc(1 - s300.surface / Math.max(1e-9, s10.surface)) : dash, 'surface dose; this cover does nothing for the cruises')}</div></div>`);
 
-    // 14 lunar ice geometry (static study)
-    const cb = [['No ice', C0, '#8a8a8a'], ['A · 2 long faces open', A100[1], '#b5b5b5'], ['B · end caps open', B100[1], C.green], ['All six faces', ALL100[1], '#d9d9d9']];
-    add('13 · Lunar-ice shield', 'Wrap the long walls in Moon ice', `<div class="slB c2e" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)"><div>
-      <div class="icefig" style="display:flex;gap:2.4em;align-items:flex-start"><div><div class="eb">Side view · 9 m</div><div class="ice" style="width:24em;height:18em"><i style="left:0;right:0;top:3em;bottom:3em;border-left:2px dashed ${C.red};border-right:2px dashed ${C.red}">crew module</i></div><div class="cap" style="text-align:center">ice on the long walls · end caps open</div></div>
-      <div><div class="eb">End view · 4.5 m</div><div class="ice" style="width:18em;height:18em"><i style="left:3em;right:3em;top:3em;bottom:3em"></i></div><div class="cap" style="text-align:center">1.1 m of ice</div></div></div>
-      <p class="tx" style="margin-top:1.6em">Open end caps: 13% of the sky seen from the centre. Open long faces (layout A): 44%.</p></div>
-      <div><div class="eb">Two cruises, mSv · 100 g/cm² per covered face</div><div class="hb" style="grid-template-columns:12em minmax(0,1fr);margin-top:1.4em">${cb.map(([l, v, c]) => `<span>${l}</span><div>${bar((85 * v) / C0, c)}${f0(v)}</div>`).join('')}</div>
-      <div class="cap" style="margin-top:1.4em">Ice mass: A ${A100[3]} t · B ${B100[3]} t · all six ${ALL100[3]} t. Lunar-ice study (node ice.js), default mission; not recomputed live.</div></div></div>`);
+    // 14–17 cruise shield, live (lazy: see ensureCompare). "Regolith" on these slides is the highland soil.
+    const cd = cmpReady() ? cmp.data : null, wallsOnly = P.cruiseShieldCover !== 'all', faceW = wallsOnly ? 'wall' : 'face', covT = coverTxt(P.cruiseShieldCover);
+    const geo = (k, x) => S.shieldGeometry(Object.assign({}, P, { cruiseShield: k, cruiseShieldThickness: x }));
+    const swp = (k, x) => (cd ? cd.sweep[k].find((r) => r.g === x) : null), ms = (r) => (r ? f0(r.mSv) : dash);
+    const coldN = coldMats(P, MATS).length;
+    const ask = cd ? '' : `<p class="tx" style="color:var(--mute);margin-top:1.2em">${cmp.busy ? 'Computing the shield materials for these settings, one at a time…' : `Doses not computed yet for these settings${coldN ? ` (${coldN} material${coldN > 1 ? 's' : ''} to compute, about 10 seconds each, once)` : ''}. <button class="btn" data-go="compare" style="margin-left:.4em">Compare methods</button>`}</p>`;
+    const g75 = { ice: geo('ice', 75), regolith: geo('regolith', 75) }, dens = S.CRUISE_SHIELDS.regolith.rho / S.CRUISE_SHIELDS.ice.rho;
+    const matPan = (k, title) => { const g = g75[k], r = swp(k, 75); return pan(`<div class="eb">${title} · 75 g/cm² per ${faceW}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2em">${stat('m', g.thicknessM.toFixed(2) + ' m', 'bag thickness')}${stat('m', f0(g.massT) + ' t', 'total mass')}${stat('m', ms(r), 'mSv, whole mission', r ? limCol(r.mSv) : '')}</div>`, 'padding:1.6em 2em'); };
+    const inset = wallsOnly ? 'left:0;right:0' : 'left:2.6em;right:2.6em';
+    const i75 = swp('ice', 75), h75 = swp('regolith', 75), s75 = swp('silica', 75), m75 = swp('mare', 75);
+    add('13 · Shielding in flight', 'Shield the flight with Moon ice or Moon regolith', `<div class="slB c2e" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)"><div>
+      <div class="icefig" style="display:flex;gap:2.4em;align-items:flex-start"><div><div class="eb">Side view · ${S.CRUISE_MODULE[2]} m</div><div class="ice" style="width:22em;height:16em"><i style="${inset};top:2.6em;bottom:2.6em${wallsOnly ? `;border-left:2px dashed ${C.red};border-right:2px dashed ${C.red}` : ''}">crew module</i></div><div class="cap" style="text-align:center">${wallsOnly ? 'bags on the long walls · end caps open' : 'bags on all six faces'}</div></div>
+      <div><div class="eb">End view · ${S.CRUISE_MODULE[0]} m</div><div class="ice" style="width:16em;height:16em"><i style="left:2.6em;right:2.6em;top:2.6em;bottom:2.6em"></i></div><div class="cap" style="text-align:center">bags tethered outside</div></div></div>
+      <p class="tx" style="margin-top:1.5em">Bags of lunar ice or lunar regolith, tethered outside the crew module for both cruises.${wallsOnly ? ` The open end caps are ${pc(g75.regolith.openSky)} of the sky seen from the centre.` : ''} With no shield: ${cd ? f0(cd.none.mSv) : f0(E)} mSv.</p></div>
+      <div class="stack" style="gap:1.3em">${matPan('ice', 'Lunar ice')}${matPan('regolith', 'Lunar regolith · highland soil')}
+      <p class="tx" style="font-size:1.3em">Regolith is ${dens.toFixed(1)}× denser: thinner bags, easier to store.${i75 && h75 ? ` Ice shields ${pc(1 - i75.mSv / h75.mSv)} better per g/cm² in this model.` : ''}</p>${ask}</div></div>`);
 
-    // 15 how much ice (static study)
-    const X = (g) => 50 + (g / 300) * 530, Y = (v) => 330 - (v / 550) * 310;
-    const line = (rows, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${rows.map((r) => `${X(r[0]).toFixed(1)},${Y(r[1]).toFixed(1)}`).join(' ')}"/>${rows.map((r) => `<circle cx="${X(r[0]).toFixed(1)}" cy="${Y(r[1]).toFixed(1)}" r="4" fill="${col}"/>`).join('')}`;
-    add('14 · How much ice', '75–100 g/cm² is the knee', `<div class="slB c2" style="grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)"><div>
-      <div class="cap" style="margin:0 0 .6em;font-size:1.1em"><i class="dt" style="background:${C.green}"></i>B · end caps open <i class="dt" style="background:#a8a8a8;margin-left:1.2em"></i>A · long faces open <i class="dt" style="background:#6d6d6d;margin-left:1.2em"></i>All six faces</div>
-      <svg viewBox="0 0 600 360" style="width:100%;display:block" role="img" aria-label="Two-cruise dose against ice thickness for the three layouts: layout B falls from 501 to 192 mSv at 100 g/cm2 and flattens beyond.">
-        ${[0, 100, 200, 300, 400, 500].map((v) => `<line x1="50" x2="580" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a2a2e"/><text x="42" y="${Y(v) + 4}" fill="#999" font-size="12" text-anchor="end">${v}</text>`).join('')}
+    // 15 how much
+    const noneE = cd ? cd.none.mSv : E, ymax = Math.ceil((Math.max(600, noneE) * 1.1) / 100) * 100, ystep = ymax > 1200 ? Math.ceil(ymax / 600) * 100 : ymax > 600 ? 200 : 100;
+    const X = (g) => 50 + (g / 300) * 530, Y = (v) => 330 - (v / ymax) * 310;
+    const curve = (k, col, w, dashed) => { const rows = [[0, noneE]].concat(cd.sweep[k].map((r) => [r.g, r.mSv])); return `<polyline fill="none" stroke="${col}" stroke-width="${w}"${dashed ? ' stroke-dasharray="7 5"' : ''} points="${rows.map((r) => `${X(r[0]).toFixed(1)},${Y(r[1]).toFixed(1)}`).join(' ')}"/>${rows.map((r) => `<circle cx="${X(r[0]).toFixed(1)}" cy="${Y(r[1]).toFixed(1)}" r="${dashed ? 3.5 : 4}" fill="${col}"/>`).join('')}`; };
+    const yt = []; for (let v = 0; v <= ymax; v += ystep) yt.push(v);
+    add('14 · How much shield', '75–100 g/cm² is the knee, for either material', `<div class="slB c2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div>
+      <div class="cap" style="margin:0 0 .6em;font-size:1.1em"><i class="dt" style="background:#f4f4f4"></i>Lunar ice <i class="dt" style="background:#8a8a8a;margin-left:1.2em"></i>Lunar regolith, highland soil <i class="dt" style="background:${C.red};margin-left:1.2em"></i>NASA career limit, 600 mSv</div>
+      <svg viewBox="0 0 600 360" style="width:100%;display:block" role="img" aria-label="${cd ? `Whole-mission dose against shield thickness on ${covT}. With no shield ${f0(noneE)} mSv. At 100 g/cm2: ice ${ms(swp('ice', 100))}, highland soil ${ms(swp('regolith', 100))} mSv. Both curves flatten beyond.` : 'Mission dose against shield thickness: not computed yet.'}">
+        ${yt.map((v) => `<line x1="50" x2="580" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a2a2e"/><text x="42" y="${Y(v) + 4}" fill="#999" font-size="12" text-anchor="end">${v}</text>`).join('')}
         ${[0, 50, 100, 150, 200, 250, 300].map((g) => `<text x="${X(g)}" y="350" fill="#999" font-size="12" text-anchor="middle">${g}</text>`).join('')}
-        ${line(ICE_STUDY.ALL6, '#6d6d6d', 1.75)}${line(ICE_STUDY.A, '#a8a8a8', 1.75)}${line(ICE_STUDY.B, C.green, 2.75)}</svg>
-      <div class="cap">Ice per covered face, g/cm² (100 g/cm² ≈ 1.1 m). Two cruises, effective dose, mSv. Default mission, not recomputed live.</div></div>
-      ${pan(`<div class="eb ok">Recommendation</div><div style="font-size:1.75em;font-weight:600;margin-bottom:1.2em">Layout B, 75–100 g/cm² per wall</div><div class="stack" style="gap:.9em">${[
-        ['0.8–1.1 m', `of ice, ${Math.round(B75[3] / 5) * 5}–${Math.round(B100[3] / 5) * 5} t: 1–2 Starship-class loads`], [`${f0(B75[2])}–${f0(B100[2])}`, `mSv for the whole mission, from ${f0(ICE_STUDY.B[0][2])}`], [`${B75[4].toFixed(1)}–${B100[4].toFixed(1)}%`, 'cancer risk, from 3.8%'], ['2.4 km/s', 'to leave the Moon, against 11 from Earth']].map(([a, b]) => `<div class="rowl" style="grid-template-columns:8.5em minmax(0,1fr)"><span class="mono" style="font-size:1.45em">${a}</span><span class="tx" style="color:var(--mute);font-size:1.2em">${b}</span></div>`).join('')}</div>
-      <p class="warn" style="font-size:1.1em;margin:1.2em 0 0">Model likely overstates gains past ~100 g/cm² (neutron build-up).</p>`)}</div>`);
+        <line x1="50" x2="580" y1="${Y(600)}" y2="${Y(600)}" stroke="${C.red}" stroke-width="1.5" stroke-dasharray="3 5"/>
+        ${cd ? curve('regolith', '#8a8a8a', 2.25, true) + curve('ice', '#f4f4f4', 2.5) : `<text x="315" y="170" fill="#999" font-size="14" text-anchor="middle">not computed yet</text>`}</svg>
+      <div class="cap">Shield per covered ${faceW}, g/cm², on ${covT}. Effective dose for the whole mission, mSv.</div></div>
+      <div>${pan(`<div style="overflow-x:auto"><table style="font-size:1.12em"><thead><tr><th>g/cm²</th><th>Ice</th><th></th><th></th><th>Highland soil</th><th></th><th></th></tr></thead><tbody>${[50, 75, 100].map((x) => `<tr><td class="m">${x}</td>${['ice', 'regolith'].map((k) => { const g = geo(k, x), r = swp(k, x); return `<td class="m">${g.thicknessM.toFixed(2)} m</td><td class="m dim">${f0(g.massT)} t</td><td class="m"${r ? ` style="color:${limCol(r.mSv)}"` : ''}>${ms(r)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><div class="cap">Bag thickness · total mass · mission mSv</div>`, 'padding:1.5em 1.8em')}
+      <p class="tx" style="font-size:1.25em;margin-top:1.1em">At 75 g/cm²: silica only ${s75 ? s75.mSv.toFixed(0) : dash}, highland soil ${h75 ? h75.mSv.toFixed(0) : dash}, mare soil ${m75 ? m75.mSv.toFixed(0) : dash} mSv. The choice of soil hardly matters.</p>
+      <p class="warn" style="font-size:1.2em;line-height:1.4;margin:1em 0 0">Upper bound past about 50 g/cm²: neutron build-up is fitted, not transported, and lunar soil has no hydrogen.</p>${ask}</div></div>`);
 
-    // 16 what it would take
-    const tk = [['This mission', E, over ? C.red : C.green], ['+ lunar-ice walls (B, 100 g/cm²)', iceNow, iceNow > 600 ? C.red : C.amber], ['+ 2 m of regolith on Mars', both, both == null ? '#444' : both > 600 ? C.red : C.green]];
-    const tmax = Math.max(600, E) * 1.18;
-    add('15 · What it would take', 'Under the limit: ice in flight, rock on Mars', `<div class="slB c2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div><div class="eb">Whole-mission effective dose · NASA limit 600 mSv</div>
-      <div class="hb" style="position:relative;grid-template-columns:16em minmax(0,1fr);gap:1.4em 1.2em;margin-top:1.8em">${tk.map(([l, v, c]) => `<span>${l}</span><div style="font-size:1.1em">${bar(v == null ? 0 : (85 * v) / tmax, c)}${v == null ? dash : f0(v) + ' mSv'}</div>`).join('')}</div>
-      <div class="cap" style="margin-top:1.6em">Ice: this mission’s cruise dose scaled by the lunar-ice study’s cut (${pc(1 - B100[1] / C0)}). Regolith: re-flown live at 300 g/cm². The shields act on different legs, so the savings add.</div></div>
-      ${pan(`<div class="eb">Other levers · default mission</div><div class="stack" style="gap:1em">${[['625', 'fly at solar maximum (1,436 at minimum)'], ['505', '90-day transits instead of 180'], ['589', '40 g/cm² polyethylene hull'], ['660', '40 g/cm² aluminium hull: barely helps']].map(([a, b]) => `<div class="rowl" style="grid-template-columns:4.5em minmax(0,1fr)"><span class="n s">${a}</span><span class="tx" style="color:var(--mute)">${b}</span></div>`).join('')}</div><button class="btn" data-go="settings" style="margin-top:1.6em">Try them in Settings</button>`)}</div>`);
+    // 16 cassettes: design reasoning, text only (bag numbers from the geometry, the two doses from the comparison)
+    const gc = geo('regolith', P.cruiseShieldThickness), bagKg = f0(10 * gc.gcm2);
+    add('15 · Cassettes · design reasoning, not simulated', 'Regolith cassettes: how they would be built', `<div class="slB c3" style="gap:1.6em;margin-top:2em">${[
+      ['Bag and fabric', `Flat bags, about 1 × 1 m, ${gc.thicknessM.toFixed(2)} m deep: ${bagKg} kg each, about ${f0(gc.areaM2)} of them. A candidate fabric: woven Vectran, the cloth that protected the Mars rover landing airbags.`],
+      ['Sealing', 'Apollo crews found lunar dust particularly abrasive, and it compromised suit seals. Dust-tight liner; a rolled-and-clamped or heat-sealed end rather than sliding parts.'],
+      ['Tethering, keep-clear zones', 'Straps or a net to hard points, sized for engine burns. Thrusters, radiators, solar arrays, docking ports and windows stay clear, so the end caps stay open.'],
+      ['Supply', 'Interlune’s prototype excavator, developed with Vermeer, is designed to dig about 100 t of regolith an hour (a company design target). Bagging and launch are not sized here.'],
+      ['Assembly in lunar orbit', 'Bags go up from the Moon (escape velocity 2.38 km/s, against 11.19 from Earth) and are attached by spacewalk or robot arm before departure.'],
+      ['Do not leave them at Mars', `Leaving the bags in Mars orbit saves return propellant, but the mission dose is ${cd ? f0(cd.left.regolith.mSv) : dash} mSv instead of ${cd ? f0(cd.at.regolith.mSv) : dash} (highland soil, ${P.cruiseShieldThickness} g/cm², ${covT}).`]].map(([t, b], k) => pan(`<div style="font-size:1.5em;font-weight:600;margin-bottom:.7em"><i class="dt" style="background:${k === 5 ? C.amber : '#d9d9d9'}"></i>${t}</div><p class="tx" style="font-size:1.3em">${b}</p>`, 'min-height:13.5em;padding:1.7em 2em')).join('')}</div>${cd ? '' : ask}`);
 
-    // 17 limits
-    add('16 · Limits', 'What this model cannot tell you', `<div class="slB c3" style="gap:2em">${[
+    // 17 what it would take: one simulation per bar
+    const r100 = swp('regolith', 100), tk = [['No cruise shield, habitat as set', cd && cd.none.mSv], [`Highland soil on ${wallsOnly ? 'walls' : 'all faces'}, 100 g/cm²`, r100 && r100.mSv], ['2 m of cover over the habitat only', cd && cd.hab.mSv], ['Both: soil in flight, rock on Mars', cd && cd.both.regolith.mSv], ['Both, with ice in flight', cd && cd.both.ice.mSv]];
+    const tmax = Math.max(600, noneE) * 1.18;
+    add('16 · What it would take', 'Under the limit: shield in flight, rock on Mars', `<div class="slB c2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div><div class="eb">Whole-mission effective dose · NASA limit 600 mSv</div>
+      <div class="hb" style="position:relative;grid-template-columns:18em minmax(0,1fr);gap:1.2em 1.2em;margin-top:1.6em">${tk.map(([l, v]) => `<span>${l}</span><div style="font-size:1.1em">${bar(v ? (80 * v) / tmax : 0, v ? limCol(v) : '#444')}${v ? f0(v) + ' mSv' : dash}</div>`).join('')}</div>
+      <div class="cap" style="margin-top:1.4em">Each bar is one simulation of the mission on screen, same storm luck. Cruise shield on ${covT}, kept for both cruises. The two shields act on different legs.</div>${ask}</div>
+      ${pan(`<div class="eb">Other levers · default mission</div><div class="stack" style="gap:1em">${[['625', 'fly at solar maximum (1,439 at minimum)'], ['506', '90-day transits instead of 180'], ['592', '40 g/cm² polyethylene hull'], ['662', '40 g/cm² aluminium hull: barely helps']].map(([a, b]) => `<div class="rowl" style="grid-template-columns:4.5em minmax(0,1fr)"><span class="n s">${a}</span><span class="tx" style="color:var(--mute)">${b}</span></div>`).join('')}</div><button class="btn" data-go="settings" style="margin-top:1.6em">Try them in Settings</button>`)}</div>`);
+
+    // 18 limits
+    add('17 · Limits', 'What this model cannot tell you', `<div class="slB c4" style="gap:1.4em;margin-top:2em">${[
       ['Secondaries fitted', `The ${pc(mix[0][1] / E)} share is fitted to Curiosity, not transported. Full codes give heavy ions more.`],
       ['One-dimensional', 'Organs sit at one depth in a slab; real bodies are shielded differently from every side.'],
-      ['Conventional thresholds', 'ICRP and NASA values, entered as settings. The model does not derive them.'],
+      ['Thresholds', 'First-effect thresholds are ICRP 118 values and limits are NASA-STD-3001. Organ failure doses are illustrative settings with no source.'],
       ['Linear, no threshold', 'Risk is proportional to dose all the way down. Debated below about 0.5 Gy.'],
       ['Heavy-ion RBE unknown', 'No measured heavy-ion RBE for blood vessels, and no human coefficient for the brain.'],
-      ['Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.']].map(([t, b], k) => pan(`<div style="font-size:1.55em;font-weight:600;margin-bottom:.8em"><i class="dt" style="background:${k < 5 ? C.amber : C.red}"></i>${t}</div><p class="tx">${b}</p>`, 'min-height:15em')).join('')}</div>`);
+      ['Shield mass is not free', `${f0(g75.regolith.massT)}–${f0(geo('regolith', 100).massT)} t of bags must be pushed to Mars and back. That propellant is not modelled.`],
+      ['Neutrons in thick shields', 'For aluminium, full codes find a dose minimum near 20–40 g/cm², then a rise. Lunar soil was not in those studies. Gains past about 50 g/cm² are an upper bound.'],
+      ['Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.']].map(([t, b], k) => pan(`<div style="font-size:1.4em;font-weight:600;margin-bottom:.7em"><i class="dt" style="background:${k < 7 ? C.amber : C.red}"></i>${t}</div><p class="tx" style="font-size:1.25em">${b}</p>`, 'min-height:14em;padding:1.6em 1.7em')).join('')}</div>`);
 
-    // 18 sources
-    add('17 · Sources', 'Sources', `<div class="slB c2e" style="gap:0 3em">${[
-      ['Mewaldt 1989', 'Elemental composition and energy spectra of galactic cosmic rays, NASA'], ['Little et al. 2012', 'Environ Health Perspect 120:1503 · circulatory disease'],
+    // 19 sources
+    add('18 · Sources', 'Sources', `<div class="slB c2e" style="gap:0 3em;margin-top:1.4em">${[
+      ['Mewaldt 1988', 'Elemental composition and energy spectra of galactic cosmic rays · JPL Publication 88-28'], ['Little et al. 2012', 'Environ Health Perspect 120:1503 · circulatory disease'],
       ['Curtis & Letaw 1989', 'Galactic cosmic rays and cell-hit frequencies outside the magnetosphere'], ['Cucinotta et al. 2013', 'PLOS ONE 8:e74988 · Mars mission risk, years of life lost'],
-      ['Zeitlin et al. 2013', 'Science 340:1080 · Curiosity cruise dose'], ['NASA OCHMO', 'Technical brief, NASA-STD-3001 radiation limits'],
-      ['Hassler et al. 2014', 'Science 343:1244797 · Mars surface dose'], ['ICRP 60 · ICRP 118', 'Quality factors · tissue reactions, lens threshold'],
-      ['Guo et al. 2015', 'Dose vs solar modulation, MSL shielding distribution'], ['Slaba & Clowdsley', 'NASA LaRC thick-shielding work; Norman et al., NTRS 20170005580']].map(([a, b]) => `<div style="border-top:1px solid rgba(255,255,255,.1);padding:1em 0 1.1em"><div style="font-size:1.4em;font-weight:600">${a.replace('&', '&amp;')}</div><div class="lb">${b}</div></div>`).join('')}</div>
-      <div class="cap">Also: Usoskin 2005, Letaw 1983, Reames 1995/2014, Feynman 1993 (JPL), NCRP 132, Parihar 2015. Full list in the Paper view.</div>`);
+      ['Zeitlin et al. 2013', 'Science 340:1080 · Curiosity cruise dose, shielding'], ['NASA-STD-3001', 'Volume 1 Rev C, Table 4.8-1 · OCHMO technical brief TB-020'],
+      ['Hassler et al. 2014', 'Science 343:1244797 · Mars surface dose'], ['ICRP 60 · 103 · 118', 'Quality factor · 5% per Sv · tissue thresholds'],
+      ['Guo et al. 2015', 'A&A 577:A58 · Curiosity dose rate vs solar modulation'], ['Slaba & Clowdsley 2015', 'Radiation Hazard for Deep Space Human Exploration · NASA Langley talk'],
+      ['Norman et al. 2017', 'Thick GCR Shielding Project, early results · ASEC 2017 · NTRS 20170005580'], ['Interlune / Vermeer 2025', 'Full-scale lunar excavator prototype · space.com, 19 May 2025'],
+      ['Lunar Sourcebook 1991', 'Heiken, Vaniman & French (eds.) · soil composition (Table 7.15), bulk density'], ['NIST STAR database', 'Mean excitation energies · silicon dioxide 139.2 eV']].map(([a, b]) => `<div style="border-top:1px solid rgba(255,255,255,.1);padding:.6em 0 .65em"><div style="font-size:1.25em;font-weight:600">${a.replace('&', '&amp;')}</div><div class="lb" style="font-size:1.1em">${b.replace('&', '&amp;')}</div></div>`).join('')}</div>
+      <div class="cap">Also: Usoskin 2005, Letaw 1983, Westfall 1979, Reames 1995/2014, Feynman 1993 and Glover 2008 (JPL storm model), Cucinotta 2020, Parihar 2015, NASA CNS evidence report 2016, JPL rover press kit 2004, Korotev (lunar soil chemistry), Gaier 2005 (lunar dust), NASA Moon and Earth fact sheets. Full list in the Paper view.</div>`);
 
     deck.n = S_.length;
     $('deckStage').innerHTML = S_.map(([e, t, b], k) => `<article class="sl" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${S_.length}${t ? ': ' + t : ''}"${k === deck.i ? '' : ' hidden'}>${e ? `<div class="slE">${e}</div>` : ''}${t ? `<h3 class="slT">${t}</h3>` : ''}${t ? b : `<div class="slB" style="margin-top:0;flex:1;align-content:center">${b}</div>`}<div class="slF">IRON RAIN · ${String(k + 1).padStart(2, '0')} / ${S_.length}</div></article>`).join('');
@@ -2216,6 +2504,9 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     ion.dirty = true; cellReset();
     if (v === 'late' || v === 'paper' || v === 'slides') { lateKick(); late.dirty = true; }
     if (v === 'slides') deck.dirty = true;
+    // the method comparison is lazy: Verdict asks first when it would block, Paper and the shield slides compute with the notice
+    if (v === 'verdict') { renderCompare(); if (!coldMats(P, MATS).length) ensureCompare(); }
+    if (v === 'paper' || (v === 'slides' && SHIELD_SLIDES.includes(deck.i))) ensureCompare();
   }
   function setIonView(v) {
     ion.view = v; setSeg('ionView', v);
@@ -2230,7 +2521,7 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
     // slide keys only while the Slides view is showing, and not while typing in a field
     const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (curView === 'slides' && (step || e.key === 'Home' || e.key === 'End') && !e.altKey && !e.metaKey && !e.ctrlKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('drawer').contains(document.activeElement)) {
-      e.preventDefault(); return showSlide(e.key === 'Home' ? 0 : e.key === 'End' ? deck.n - 1 : deck.i + step);
+      e.preventDefault(); return showSlide(e.key === 'Home' ? 0 : e.key === 'End' ? deck.n - 1 : deck.i + step, true);
     }
     if (e.code !== 'Space' || /INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) return;
     e.preventDefault(); togglePlay();
@@ -2257,10 +2548,17 @@ select,input[type=date]{font:inherit;font-size:12px;color:var(--ink);background:
   $('mix').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const list = MIX[+b.dataset.i][1]; if (list) ion.sel = list[0]; else { ion.src = 'sep'; setSeg('ionSrc', 'sep'); } setView('ions'); });
   $('toIons').onclick = () => setView('ions');
   $('printPaper').onclick = () => window.print();
-  $('deckPrev').onclick = () => showSlide(deck.i - 1);
-  $('deckNext').onclick = () => showSlide(deck.i + 1);
-  $('deckDots').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showSlide(+b.dataset.k); });
-  $('deckStage').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'settings') openDrawer(true); else setView(b.dataset.go); });
+  $('paper').addEventListener('click', (e) => { if (e.target.closest('[data-go="compare"]')) ensureCompare(); });
+  $('cmp').addEventListener('click', (e) => {
+    if (e.target.closest('[data-go="compare"]')) return ensureCompare();
+    const tr = e.target.closest('tr[data-k]'); if (!tr || !cmpReady()) return;
+    const x = cmpRows(cmp.data)[+tr.dataset.k]; if (!x || x.now) return;
+    Object.assign(P, x.r.over); syncControls(); rebuild();
+  });
+  $('deckPrev').onclick = () => showSlide(deck.i - 1, true);
+  $('deckNext').onclick = () => showSlide(deck.i + 1, true);
+  $('deckDots').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showSlide(+b.dataset.k, true); });
+  $('deckStage').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'compare') ensureCompare(); else if (b.dataset.go === 'settings') openDrawer(true); else setView(b.dataset.go); });
   $('openSettings').onclick = () => openDrawer(!$('drawer').classList.contains('open'));
   $('closeSettings').onclick = () => openDrawer(false);
   $('scrub').oninput = (e) => { day = +e.target.value; prevDay = day; panels(true); ion.dirty = true; };

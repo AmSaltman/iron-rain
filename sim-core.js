@@ -21,10 +21,12 @@
 
   // ---------- particle species: every element from hydrogen to nickel ----------
   // [Z, symbol, mass number, gcr, sep]
-  // gcr: galactic cosmic-ray composition near Earth at ~1 GeV per nucleon, Si = 1000 (Mewaldt 1989, Table 1).
+  // gcr: galactic cosmic-ray composition near Earth at ~1 GeV per nucleon, Si = 1000 (Mewaldt 1988, Table 1;
+  //      JPL Publication 88-28, NTRS 19890019095). All 28 values re-read against the table.
   // sep: average composition of large solar-storm (gradual SEP) events, O = 1000 (Reames 1995, as tabulated in
-  //      Reames 2014). Elements with no entry there are too rare in the corona to measure.
-  // Elements above nickel are left out: together they are about 0.1% of the iron flux (Mewaldt 1989).
+  //      Reames 2014, Table 1). Elements with no row in that table are set to zero.
+  // Elements above nickel are left out. In Mewaldt's Table 1 copper and zinc together are about 0.13% of the iron
+  // flux, and he puts everything above zinc (Z > 30) at about 0.1% of iron.
   const ELEMENTS = [
     [1, 'H', 1, 3e6, 1.57e6], [2, 'He', 4, 2.7e5, 57000], [3, 'Li', 7, 1360, 0], [4, 'Be', 8, 670, 0], [5, 'B', 11, 1920, 0],
     [6, 'C', 12, 6400, 465], [7, 'N', 14, 1820, 124], [8, 'O', 16, 5930, 1000], [9, 'F', 19, 143, 0], [10, 'Ne', 20, 993, 152],
@@ -34,10 +36,11 @@
     [26, 'Fe', 56, 587, 134], [27, 'Co', 59, 3.3, 0], [28, 'Ni', 58, 29.6, 6.4],
   ];
   // ab = abundance relative to protons at the same kinetic energy per nucleon (high energy).
-  // H and He follow AMS/BESS. Every heavier element takes its ratio to helium from the Mewaldt table, times one
-  // common factor (HEAVY_SCALE) set so the model reproduces the cell-nucleus hit rates of Curtis & Letaw 1989 for
+  // Helium: number ratio to protons 0.05 in the local interstellar spectrum (Usoskin et al. 2005, paragraph 9, from
+  // AMS, BESS and CAPRICE: 5% +- 0.2%). Every heavier element takes its ratio to helium from the Mewaldt table, times
+  // one common factor (HEAVY_SCALE) set so the model reproduces the cell-nucleus hit rates of Curtis & Letaw 1989 for
   // all four heavy charge groups at once (see check.js). The factor sits inside the table's own +-22% on helium.
-  const HE_AB = 0.052, HEAVY_SCALE = 0.85;
+  const HE_AB = 0.05, HEAVY_SCALE = 0.88;
   const SPECIES = ELEMENTS.map(([Z, name, A, gcr, sep]) => ({
     name, Z, A, gcr, ab: Z === 1 ? 1 : Z === 2 ? HE_AB : (HEAVY_SCALE * HE_AB * gcr) / ELEMENTS[1][3], sep: sep / ELEMENTS[0][4],
   }));
@@ -54,12 +57,44 @@
     co2: { label: 'CO2 (Mars air)', ZA: 0.49989, I: 85, M: 44.01, atoms: [[12, 1], [16, 2]] },
     regolith: { label: 'Regolith', ZA: 0.4993, I: 139, M: 60.08, atoms: [[28, 1], [16, 2]] },
   };
+  // Real lunar soil, built from the average oxide analyses (wt.%) in the Lunar Sourcebook (Heiken, Vaniman & French 1991),
+  // Table 7.15: Apollo 16 average (feldspathic highland) and Apollo 11 soil 10002 (high-titanium mare).
+  // Per element: [Z, standard atomic weight, mass number used for cross-sections, mean excitation energy in eV (NIST STAR database)].
+  const SOIL_EL = { O: [8, 15.999, 16, 95], Na: [11, 22.99, 23, 149], Mg: [12, 24.305, 24, 156], Al: [13, 26.982, 27, 166], Si: [14, 28.086, 28, 173],
+    K: [19, 39.098, 39, 190], Ca: [20, 40.078, 40, 191], Ti: [22, 47.867, 48, 233], Cr: [24, 51.996, 52, 257], Mn: [25, 54.938, 55, 272], Fe: [26, 55.845, 56, 286] };
+  const OXIDES = { SiO2: ['Si', 1, 2], TiO2: ['Ti', 1, 2], Al2O3: ['Al', 2, 3], Cr2O3: ['Cr', 2, 3], FeO: ['Fe', 1, 1], MnO: ['Mn', 1, 1], MgO: ['Mg', 1, 1], CaO: ['Ca', 1, 1], Na2O: ['Na', 2, 1], K2O: ['K', 2, 1] };
+  const LUNAR_SOILS = {
+    lunarHighland: { label: 'Lunar highland soil', site: 'Apollo 16 average', wt: { SiO2: 45.0, TiO2: 0.54, Al2O3: 27.3, Cr2O3: 0.33, FeO: 5.1, MnO: 0.30, MgO: 5.7, CaO: 15.7, Na2O: 0.46, K2O: 0.17 } },
+    lunarMare: { label: 'Lunar mare soil', site: 'Apollo 11 soil 10002', wt: { SiO2: 42.2, TiO2: 7.8, Al2O3: 13.6, Cr2O3: 0.30, FeO: 15.3, MnO: 0.20, MgO: 7.8, CaO: 11.9, Na2O: 0.47, K2O: 0.16 } },
+  };
+  /** Material record from oxide weight per cent. I by Bragg additivity of the elemental values, scaled by 139.2 / (the same sum for SiO2) so it agrees with NIST's condensed-phase value for silicon dioxide. */
+  function fromOxides(def) {
+    const mol = {}; let total = 0;
+    for (const [ox, w] of Object.entries(def.wt)) {
+      const [el, n, no] = OXIDES[ox], mw = n * SOIL_EL[el][1] + no * SOIL_EL.O[1];
+      mol[el] = (mol[el] || 0) + (n * w) / mw; mol.O = (mol.O || 0) + (no * w) / mw; total += w;
+    }
+    const bragg = (m, tot) => { let za = 0, num = 0; for (const [el, x] of Object.entries(m)) { const [Z, A, , I] = SOIL_EL[el], zw = (x * Z) / tot; za += zw; num += zw * Math.log(I); } return [za, Math.exp(num / za)]; };
+    const [ZA, Ib] = bragg(mol, total), sio2 = bragg({ Si: 1, O: 2 }, SOIL_EL.Si[1] + 2 * SOIL_EL.O[1])[1];
+    let meanA = 0, nAtoms = 0; for (const [el, x] of Object.entries(mol)) { meanA += x * SOIL_EL[el][1]; nAtoms += x; }
+    return { label: def.label, site: def.site, wt: def.wt, ZA, I: (Ib * 139.2) / sio2, M: total, meanA: meanA / nAtoms, atoms: Object.entries(mol).map(([el, x]) => [SOIL_EL[el][2], x]) };
+  }
+  for (const [k, def] of Object.entries(LUNAR_SOILS)) MATERIALS[k] = fromOxides(def);
 
   // ---------- organs ----------
-  // depth: tissue self-shielding (g/cm2). w: share of effective dose this organ stands in for (ICRP 103, grouped).
-  // onset / fail: Gy-Eq for first clinical tissue reaction / organ failure (ICRP 118-style thresholds, acute-equivalent).
-  // tau: tissue recovery time constant in days (Infinity = damage accumulates, no repair credit).
-  // nasa: NASA-STD-3001 limits in mGy-Eq [30-day, 1-year, career].
+  // depth: tissue self-shielding (g/cm2).
+  // w: share of effective dose this organ stands in for. Skin 0.01, marrow 0.12 and brain 0.01 are ICRP 103 Table 3
+  //    weights; heart, liver and kidneys carry the rest (0.86) as stand-ins for all other deep organs. That split is
+  //    this model's own grouping, not an ICRP table.
+  // onset: Gy-Eq for the first clinical tissue reaction. From ICRP Publication 118: skin 2 (early transient erythema,
+  //    Table 2.2), lens 0.5 (cataract), marrow 0.5 (depressed blood formation), heart 0.5 (cardiovascular disease),
+  //    brain 1.5 (middle of 1-2 for cognitive defects), kidneys 7 (renal failure, 7-8 acute). Liver 5 has no source:
+  //    ICRP 118 gives no acute liver threshold.
+  // fail: Gy-Eq at which the organ is taken as failed. Illustrative values chosen for this model, not from ICRP 118
+  //    or any other source (marrow 4 is the LD50 below).
+  // tau: tissue recovery time constant in days (Infinity = damage accumulates, no repair credit). Model assumption.
+  // nasa: NASA-STD-3001 Volume 1 Revision C, Table 4.8-1, limits [30-day, 1-year, career] in mGy-Eq. The standard
+  //    states the brain (central nervous system) row in mGy at the hippocampus, not mGy-Eq.
   const ORGANS = [
     { key: 'skin', label: 'Skin', depth: 0.1, w: 0.01, onset: 2, fail: 15, tau: 30, nasa: [1500, 3000, 6000] },
     { key: 'lens', label: 'Eyes (lens)', depth: 0.3, w: 0, onset: 0.5, fail: 5, tau: Infinity, nasa: [1000, 2000, 4000] },
@@ -67,7 +102,7 @@
     { key: 'brain', label: 'Brain', depth: 6, w: 0.01, onset: 1.5, fail: 15, tau: 365, nasa: [500, 1000, 1500] },
     { key: 'heart', label: 'Heart', depth: 7, w: 0.32, onset: 0.5, fail: 15, tau: Infinity, nasa: [250, 500, 1000] },
     { key: 'liver', label: 'Liver', depth: 9, w: 0.34, onset: 5, fail: 15, tau: 60, nasa: null },
-    { key: 'kidneys', label: 'Kidneys', depth: 10, w: 0.2, onset: 4, fail: 10, tau: 90, nasa: null },
+    { key: 'kidneys', label: 'Kidneys', depth: 10, w: 0.2, onset: 7, fail: 10, tau: 90, nasa: null },
   ];
   const NO = ORGANS.length;
   const MARROW = ORGANS.findIndex((o) => o.key === 'marrow');
@@ -85,7 +120,11 @@
     // sun
     cycleMinYear: 2019.96, cyclePeriod: 11, cycleShift: 0,
     phiMin: 400, phiMax: 1000, gcrLagYears: 0.7, // modulation potential (MV)
-    sepRatePeak: 6.9, sepMu: 7.42, sepSigma: 1.2, // JPL lognormal, >30 MeV fluence
+    // JPL lognormal fluence model (Feynman et al. 1993) with the updated >30 MeV parameters of Glover et al. 2008, as
+    // tabulated in ECSS-E-ST-10-04C Table I-2: mu 7.42, sigma 1.2, 5.40 events per active year. sepRatePeak is the
+    // rate at the peak of this model's activity curve, a model setting. The spectrum hardness (sepR0, its spread),
+    // the fluence cap and the 1/r^2 fall-off are model assumptions with no source.
+    sepRatePeak: 6.9, sepMu: 7.42, sepSigma: 1.2,
     sepR0: 65, sepR0Sigma: 0.4, sepCap: 3e10, sepRadialExp: 2,
     sepIons: 1, // helium and heavier nuclei in solar storms: 0 = protons only, 1 = average large event
     seed: 7,
@@ -96,13 +135,20 @@
     shelterExtra: 20, shelterCompliance: 0.9,
     habThickness: 10, atmColumn: 21,
     // biology
-    // Multiplier on the high-LET excess, i.e. on (quality factor - 1) and (RBE - 1): 1 = ICRP/NCRP values,
+    // Multiplier on the high-LET excess, i.e. on (quality factor - 1) and (RBE - 1): 1 = the standard weighting,
     // <1 = densely ionising tracks are spared (the FLASH-like hypothesis), >1 = non-targeted effects make them worse.
     hzeFactor: 1,
     nucleusArea: 100, // um^2
+    // 5% per Sv: ICRP Publication 103, paragraph 87 (overall fatal risk coefficient). LD50 4 Gy without medical care:
+    // ICRP 103 Annex A (around 4 Gy, range 3-5); ICRP 118 paragraph 57 gives 3.3-4.5 Gy.
     cancerRiskPerSv: 0.05, cancerUncertainty: 3,
     ld50: 4, ldSigma: 0.3, repairScale: 1,
     secondaries: true, // add the secondary-radiation closure fitted to MSL/RAD
+    // cruise shield: bags of lunar material tethered outside the crew module for the flights (not on Mars)
+    cruiseShield: 'none', // 'none' | 'ice' | 'regolith'
+    cruiseShieldThickness: 75, // g/cm2 on each covered face
+    cruiseShieldCover: 'walls', // 'walls' = the four long walls, end caps open; 'all' = all six faces
+    cruiseShieldReturn: true, // false = cassettes left in Mars orbit, the return cruise flies bare
   };
 
   // ---------- energy grid (MeV per nucleon) ----------
@@ -122,8 +168,13 @@
   }
 
   // ---------- nuclear interaction lengths ----------
-  const sigPA = (A) => (A === 1 ? 33 : 45 * Math.pow(A, 0.7) * (1 + 0.016 * Math.sin(5.3 - 2.63 * Math.log(A)))); // mb, Letaw 1983
-  const sigAA = (a, b) => 57.256 * (Math.cbrt(a) + Math.cbrt(b) - 0.83) ** 2; // mb, Bradt-Peters
+  // Proton on a nucleus, mb: Letaw, Silberberg & Tsao 1983, eq. 2 (high-energy value; their energy dependence is not
+  // applied). Their formula is for nuclei heavier than hydrogen; the 33 mb for proton on proton is this model's value
+  // and has no source.
+  const sigPA = (A) => (A === 1 ? 33 : 45 * Math.pow(A, 0.7) * (1 + 0.016 * Math.sin(5.3 - 2.63 * Math.log(A))));
+  // Nucleus on nucleus, mb: the Bradt-Peters form pi r0^2 (Ap^1/3 + At^1/3 - b)^2 with the parameters Westfall et al.
+  // 1979 fitted to charge-changing cross-sections of 1.88 GeV/nucleon iron: r0 = 1.35 fm, b = 0.83.
+  const sigAA = (a, b) => 57.256 * (Math.cbrt(a) + Math.cbrt(b) - 0.83) ** 2;
   function lambda(sp, mat) { // g/cm2
     let s = 0;
     for (const [At, n] of mat.atoms) s += n * (sp.A === 1 ? sigPA(At) : At === 1 ? sigPA(sp.A) : sigAA(sp.A, At));
@@ -254,7 +305,8 @@
   }
 
   // ---------- source spectra ----------
-  // Local interstellar proton spectrum (Burger et al. 2000 / Usoskin et al. 2005), particles/(m2 s sr GeV/n) vs rigidity GV
+  // Local interstellar proton spectrum of Burger et al. 2000 as written by Usoskin et al. 2005 (eq. 2),
+  // particles/(m2 s sr GeV/n) vs rigidity GV. Giving heavier nuclei the same shape at their own rigidity is a model choice.
   const lisShape = (P) => (1.9e4 * Math.pow(P, -2.78)) / (1 + 0.4866 * Math.pow(P, -2.51));
   /** GCR flux at 1 AU for modulation potential phi (MV), force-field approximation. particles/(cm2 s MeV/n), 4pi. */
   function gcrSpectrum(phiMV, mult) {
@@ -292,9 +344,14 @@
   // real spacecraft those roughly double the absorbed dose. They are represented as
   //   D_sec = cD * SRC,  H_sec = cH * SRC
   // with the two constants fitted so the model reproduces the dose and dose equivalent RAD measured on the way
-  // to Mars (Zeitlin 2013; Guo 2015), using RAD's own shielding distribution.
-  const RAD_CRUISE = { phi: 650, mix: [[0.3, 3], [0.5, 9], [0.2, 50]], dose: 0.47, doseEq: 1.8 }; // mGy/day, mSv/day
-  const RAD_SURFACE = { phi: 650, atm: 21, dose: 0.21, doseEq: 0.64 };
+  // to Mars: 0.48 +- 0.08 mGy/day and 1.84 +- 0.30 mSv/day, galactic cosmic rays only, at a modulation potential of
+  // about 635 MV (Hassler et al. 2014, Table 1 and text; Zeitlin et al. 2013). Shielding: about 30% of directions
+  // under 5 g/cm2, 50% at 8-10 and 20% at 20 or more, mean 16 (Zeitlin et al. 2013, supplement). The three depths
+  // 3, 9 and 50 g/cm2 standing in for those bands are this model's picks (mean 15.4).
+  const RAD_CRUISE = { phi: 635, mix: [[0.3, 3], [0.5, 9], [0.2, 50]], dose: 0.48, doseEq: 1.84 }; // mGy/day, mSv/day
+  // Mars surface, Gale crater: 0.210 +- 0.040 mGy/day, 0.64 +- 0.12 mSv/day, about 577 MV, 21 g/cm2 of air
+  // (Hassler et al. 2014). Not fitted: used only as a test.
+  const RAD_SURFACE = { phi: 577, atm: 21, dose: 0.21, doseEq: 0.64 };
   let CAL = null;
   function calibration() {
     if (CAL) return CAL;
@@ -338,6 +395,85 @@
   function memoize(key, fn) {
     if (!memo.has(key)) { if (memo.size > 60) memo.clear(); memo.set(key, fn()); }
     return memo.get(key);
+  }
+
+  // ---------- cruise shield (lunar ice or regolith tethered outside the crew module) ----------
+  // The crew sits at the centre of a box-shaped module. The shield is a uniform layer on the covered faces, filling
+  // the edges between them (outer box minus module box). Cosmic rays are isotropic, so the cabin dose is the
+  // solid-angle average over directions of the dose behind (shield path along that ray + hull): each ray is treated
+  // as an infinite slab of its own path length, the straight-ahead approximation of ray-by-ray shielding codes.
+  // yagni: hull at normal incidence on every ray (as the unshielded baseline), one crew position, empty module,
+  //   no neutrons scattered sideways through the open faces. Upgrade path: ray-trace the hull and a grid of positions.
+  // rho: bulk density in g/cm3. Ice 0.92. Lunar soil 1.5: the Lunar Sourcebook's best estimate for the top 15 cm in place
+  //   (1.50 +- 0.05; 1.66 +- 0.05 for the top 60 cm), taken as the density of bagged soil. 'regolith' and 'mare' use the real
+  //   soil compositions above; 'silica' is pure SiO2 (the stand-in still used for the Mars habitat cover), same assumed density.
+  const CRUISE_SHIELDS = {
+    none: { label: 'None' },
+    ice: { label: 'Lunar ice', mat: 'water', rho: 0.92 },
+    regolith: { label: 'Lunar regolith, highland soil', mat: 'lunarHighland', rho: 1.5 },
+    mare: { label: 'Lunar regolith, mare soil', mat: 'lunarMare', rho: 1.5 },
+    silica: { label: 'Silica only (refined)', mat: 'regolith', rho: 1.5 },
+  };
+  const CRUISE_MODULE = [4.5, 4.5, 9]; // m
+  const CRUISE_COVER = { walls: { label: 'Four long walls', cover: [true, true, false] }, all: { label: 'All six faces', cover: [true, true, true] } };
+  // shield path lengths (g/cm2) at which transport is tabulated; longer slant paths are clamped to the last one (conservative)
+  const SHIELD_L = [0, 2.5, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 110, 130, 160, 200, 250, 320, 400, 500, 650, 800];
+  const SHIELD_DIRS = (() => { // equal-solid-angle directions (Fibonacci sphere), folded into one octant
+    const n = 20000, d = new Float64Array(3 * n);
+    for (let i = 0; i < n; i++) {
+      const z = 1 - (2 * i + 1) / n, r = Math.sqrt(1 - z * z), ph = i * Math.PI * (3 - Math.sqrt(5));
+      d[3 * i] = Math.abs(r * Math.cos(ph)); d[3 * i + 1] = Math.abs(r * Math.sin(ph)); d[3 * i + 2] = Math.abs(z);
+    }
+    return d;
+  })();
+  const cloneFlux = (F) => { const c = F.map((a) => Float64Array.from(a)); c.x = F.x; return c; };
+  /** out[tail][L][organ]: organ tallies behind (L g/cm2 of shield material, then the layers of that tail). */
+  function shieldTables(F, matKey, tails, cal) {
+    const out = tails.map(() => []);
+    let cur = 0;
+    for (const L of SHIELD_L) {
+      for (let x = L - cur; x > 1e-12;) { const d = Math.min(x, 40); march(F, matKey, d, 0.5); x -= d; }
+      cur = L;
+      tails.forEach((tail, i) => out[i].push(organTallies(cloneFlux(F), tail, cal)));
+    }
+    return out;
+  }
+  /** Geometry of a cruise shield: solid-angle weights on SHIELD_L, mass, thickness and the share of sky left open. */
+  function shieldGeometry(p) {
+    const def = CRUISE_SHIELDS[p.cruiseShield], t = Math.max(0, +p.cruiseShieldThickness || 0);
+    if (!def || !def.mat || !(t > 0)) return null;
+    const cover = (CRUISE_COVER[p.cruiseShieldCover] || CRUISE_COVER.walls).cover;
+    const half = CRUISE_MODULE.map((d) => d * 50), tc = t / def.rho, outer = half.map((h, i) => h + (cover[i] ? tc : 0));
+    const w = new Float64Array(SHIELD_L.length), n = SHIELD_DIRS.length / 3, last = SHIELD_L.length - 1;
+    let open = 0, clamped = 0, meanL = 0;
+    for (let q = 0; q < n; q++) {
+      let sIn = Infinity, sOut = Infinity, face = 0;
+      for (let i = 0; i < 3; i++) {
+        const d = SHIELD_DIRS[3 * q + i]; if (!(d > 0)) continue;
+        const a = half[i] / d, b = outer[i] / d;
+        if (a < sIn) { sIn = a; face = i; }
+        if (b < sOut) sOut = b;
+      }
+      const L = def.rho * (sOut - sIn);
+      if (!cover[face]) open += 1 / n;
+      meanL += L / n;
+      if (L >= SHIELD_L[last]) { w[last] += 1 / n; if (L > SHIELD_L[last]) clamped += 1 / n; continue; }
+      let j = 0; while (j < last - 1 && SHIELD_L[j + 1] < L) j++;
+      const u = (L - SHIELD_L[j]) / (SHIELD_L[j + 1] - SHIELD_L[j]);
+      w[j] += (1 - u) / n; w[j + 1] += u / n;
+    }
+    const dm = CRUISE_MODULE, tm = tc / 100, o = dm.map((x, i) => x + (cover[i] ? 2 * tm : 0));
+    const area = 2 * ((cover[0] ? dm[1] * dm[2] : 0) + (cover[1] ? dm[0] * dm[2] : 0) + (cover[2] ? dm[0] * dm[1] : 0));
+    return {
+      key: p.cruiseShield, label: def.label, mat: def.mat, rho: def.rho, gcm2: t, thicknessM: tm, cover: p.cruiseShieldCover in CRUISE_COVER ? p.cruiseShieldCover : 'walls',
+      massT: (o[0] * o[1] * o[2] - dm[0] * dm[1] * dm[2]) * def.rho, slabMassT: area * tm * def.rho, areaM2: area,
+      openSky: open, clamped, meanPath: meanL, bothLegs: p.cruiseShieldReturn !== false, w,
+    };
+  }
+  function shieldAverage(tab, w) { // tab[L][organ] -> organ tallies averaged over directions
+    const out = ORGANS.map(() => new Float64Array(KT));
+    for (let j = 0; j < w.length; j++) { const a = w[j]; if (!a) continue; for (let o = 0; o < NO; o++) { const src = tab[j][o], dst = out[o]; for (let k = 0; k < KT; k++) dst[k] += a * src[k]; } }
+    return out;
   }
 
   // ---------- orbits ----------
@@ -476,7 +612,22 @@
     const sepSurface = memoize('e' + surfKey + ions, () => R0_GRID.map((r0) => surfaceTallies(() => sepSpectrum(r0, ions), p, false)));
     const free = memoize('free', () => PHI_GRID.map((phi) => tally(gcrSpectrum(phi)).slice(SPF, SPF + NS)));
     const sp = { gcrTransit: speciesTable(gcrTransit), gcrSurface: speciesTable(gcrSurface), sepTransit: speciesTable(sepTransit), sepShelter: speciesTable(sepShelter), sepSurface: speciesTable(sepSurface), free };
-    return { mission: buildMission(p), gcrTransit, gcrSurface, sepTransit, sepShelter, sepSurface, sp };
+    const env = { mission: buildMission(p), gcrTransit, gcrSurface, sepTransit, sepShelter, sepSurface, sp, shield: null, back: null };
+    const sh = shieldGeometry(p);
+    if (sh) {
+      // transport through the shield material is tabulated once per material and hull; thickness and coverage only re-weight it
+      const shelter = hull.concat([['polyethylene', p.shelterExtra]]);
+      const gTab = memoize('cg|' + sh.mat + transitKey, () => PHI_GRID.map((phi) => shieldTables(gcrSpectrum(phi), sh.mat, [hull], cal)[0]));
+      const sTab = memoize('cs|' + sh.mat + shelterKey, () => R0_GRID.map((r0) => shieldTables(sepSpectrum(r0, ions), sh.mat, [hull, shelter], false)));
+      const bare = { gcrTransit, sepTransit, sepShelter, sp: { gcrTransit: sp.gcrTransit, sepTransit: sp.sepTransit, sepShelter: sp.sepShelter } };
+      env.gcrTransit = gTab.map((t) => shieldAverage(t, sh.w));
+      env.sepTransit = sTab.map((t) => shieldAverage(t[0], sh.w));
+      env.sepShelter = sTab.map((t) => shieldAverage(t[1], sh.w));
+      env.sp = Object.assign({}, sp, { gcrTransit: speciesTable(env.gcrTransit), sepTransit: speciesTable(env.sepTransit), sepShelter: speciesTable(env.sepShelter) });
+      env.shield = sh; env.bare = bare;
+      if (!sh.bothLegs) env.back = bare; // cassettes left at Mars: the return cruise has the hull only
+    }
+    return env;
   }
   function gridPos(grid, v) {
     if (v <= grid[0]) return [0, 0];
@@ -552,7 +703,8 @@
       const dayG = new Float64Array(NO); let dayE = 0;
       if (i > 0) {
         // galactic cosmic rays: one day's worth
-        const tab = surface ? env.gcrSurface : env.gcrTransit, [g0, gf] = gridPos(PHI_GRID, phi);
+        const tr = env.back && m.phase[i] === 2 ? env.back : env; // transit tables for this leg
+        const tab = surface ? env.gcrSurface : tr.gcrTransit, [g0, gf] = gridPos(PHI_GRID, phi);
         const scale = DAY * p.gcrMultiplier * (1 + p.gcrGradient * (r - 1));
         for (let o = 0; o < NO; o++) {
           const a = tab[g0][o], b = tab[g0 + 1][o], v = (k) => (a[k] + (b[k] - a[k]) * gf) * scale;
@@ -566,7 +718,7 @@
         }
         Egcr += dayE;
         if (ion) {
-          const st = surface ? env.sp.gcrSurface : env.sp.gcrTransit, fr = env.sp.free;
+          const st = surface ? env.sp.gcrSurface : tr.sp.gcrTransit, fr = env.sp.free;
           addIons(cg, st[g0], st[g0 + 1], gf, scale);
           for (let s = 0; s < NS; s++) cf[s] += (fr[g0][s] + (fr[g0 + 1][s] - fr[g0][s]) * gf) * scale;
         }
@@ -575,7 +727,7 @@
         for (let e = 0; e < nEv; e++) {
           const f30 = Math.min(p.sepCap, Math.pow(10, p.sepMu + p.sepSigma * rng.normal())) * Math.pow(r, -p.sepRadialExp);
           const r0 = Math.min(210, Math.max(40, p.sepR0 * Math.exp(p.sepR0Sigma * rng.normal()))), [j0, jf] = gridPos(R0_GRID, r0);
-          const open = surface ? env.sepSurface : env.sepTransit, shel = surface ? env.sepSurface : env.sepShelter, sc = surface ? 0 : p.shelterCompliance;
+          const open = surface ? env.sepSurface : tr.sepTransit, shel = surface ? env.sepSurface : tr.sepShelter, sc = surface ? 0 : p.shelterCompliance;
           let evE = 0, evM = 0;
           for (let o = 0; o < NO; o++) {
             const v = (k) => f30 * ((1 - sc) * (open[j0][o][k] + (open[j0 + 1][o][k] - open[j0][o][k]) * jf) + sc * (shel[j0][o][k] + (shel[j0 + 1][o][k] - shel[j0][o][k]) * jf));
@@ -585,7 +737,7 @@
           }
           dayE += evE; Esep += evE; maxSepE = Math.max(maxSepE, evE);
           if (ion) {
-            const so = surface ? env.sp.sepSurface : env.sp.sepTransit, ss = surface ? env.sp.sepSurface : env.sp.sepShelter;
+            const so = surface ? env.sp.sepSurface : tr.sp.sepTransit, ss = surface ? env.sp.sepSurface : tr.sp.sepShelter;
             addIons(cs, so[j0], so[j0 + 1], jf, f30 * (1 - sc)); addIons(cs, ss[j0], ss[j0 + 1], jf, f30 * sc);
           }
           events.push({ day: i, fluence30: f30, r0, effMSv: evE * 1e3, marrowGyEq: evM, surface });
@@ -671,23 +823,26 @@
   const LATE = {
     // Little MP et al. 2012, "Systematic review and meta-analysis of circulatory disease from exposure to low-level
     // ionizing radiation and estimates of potential population mortality risks", Environ Health Perspect 120:1503.
-    // Random-effects excess relative risk per Sv, [central, 95% CI low, high].
+    // Table 2, random-effects excess relative risk per Sv, [central, 95% CI low, high]. The lower bound of `other`
+    // is printed as -0.00.
     err: {
       ihd: [0.10, 0.04, 0.15], // ischaemic heart disease (heart attack)
       stroke: [0.21, 0.02, 0.39], // cerebrovascular disease
       nonIhd: [0.08, -0.12, 0.28], // heart disease other than IHD
       other: [0.19, 0.00, 0.38], // all other circulatory disease
     },
-    // Same paper: excess absolute lifetime mortality risk, all circulatory disease, per Sv, by population.
-    ear: { US: [0.0448, 0.0222, 0.0674], UK: [0.0507, null, null], France: [0.0250, 0.0077, 0.0422], Russia: [0.0851, null, null] },
+    // Same paper, Table 3: excess population mortality risk, all circulatory disease, per Sv. Four of its nine
+    // countries. These are all-age population figures; the model applies the US one to a 45-year-old crew.
+    ear: { US: [0.0448, 0.0222, 0.0674], UK: [0.0507, 0.0255, 0.0758], France: [0.0250, 0.0077, 0.0422], Russia: [0.0851, 0.0400, 0.1302] },
     population: 'US',
     // No dose-and-dose-rate effectiveness factor is applied to circulatory risk (as in Cucinotta et al. 2013).
     ddrefCirc: 1,
     // Years of life lost per radiation-induced death. Cancer: ~15 y for a 45-year-old astronaut, gamma rays
-    // (Cucinotta et al. 2013, PLOS ONE 8:e74988; more for heavy ions). Circulatory: about half of that
-    // (Cucinotta et al. 2020: a cancer death costs ~2x the life of a circulatory death).
+    // (Cucinotta et al. 2013, PLOS ONE 8:e74988; more for heavy ions). Circulatory: 7.5 y is 15 / 2, this model's
+    // arithmetic from "about 2-times higher loss of life expectancy for cancer deaths compared to circulatory related
+    // deaths" (Cucinotta, Cacao, Kim & Saganti 2020, Acta Astronautica 166:529, abstract). No source prints 7.5.
     yllCancer: 15, yllCirc: 7.5,
-    // Remaining life expectancy at 45, approximate, US life tables.
+    // Remaining life expectancy at 45: 35.3 years (United States Life Tables, 2022, NVSR 74(2)).
     lifeLeft45: 35, crewAge: 45,
     // Lens of the eye: ICRP Publication 118 (2012) threshold for vision-impairing cataract, Gy.
     cataractGy: 0.5,
@@ -747,7 +902,7 @@
   function lateEffects(p, env, runs, seed0, basis) { return lateSummary(p, lateSamples(p, env, runs, seed0), basis); }
 
   return {
-    DEFAULTS, ORGANS, SPECIES, MATERIALS, GROUPS, PHI_GRID, RAD_CRUISE, RAD_SURFACE, BODY_AREA, LATE,
+    DEFAULTS, ORGANS, SPECIES, MATERIALS, LUNAR_SOILS, CRUISE_SHIELDS, CRUISE_COVER, CRUISE_MODULE, shieldGeometry, GROUPS, PHI_GRID, RAD_CRUISE, RAD_SURFACE, BODY_AREA, LATE,
     lateSamples, lateSummary, lateEffects,
     buildEnvironment, simulate, monteCarlo, findWindow, gcrEffRate, reidOf, buildMission, planetState, elements, lambert, leg,
     activity, phiAt, yearOf, dayFromISO, isoFromDay,
