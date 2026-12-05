@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """python3 deck.py  ->  iron-rain-deck.pptx : the slide deck, a snapshot of the default mission.
 
-Numbers come from the model itself (sim-core.js, run through node, one process; the cruise-shield tables take
-about 8 s for each of the four materials); screenshots of the app are read from deck-shots/. The Slides view in index.html shows the same deck live.
+Numbers come from the model itself (sim-core.js, run through node, one process);
+screenshots of the app are read from deck-shots/. The Slides view in index.html shows the same deck live.
 Needs python-pptx and Pillow. Look follows the app: charcoal drafting grid, gold for emphasis, square hairline panels.
 Fonts: Barlow (labels, body, small numbers) and Barlow Light (titles, numbers 18 pt and up), free from Google Fonts;
 viewers without them installed get a substitute sans.
@@ -48,27 +48,7 @@ const sweep = [0, 10, 100, 200, 300].map((h) => {
   const q = Object.assign({}, P, { habThickness: h }), en = S.buildEnvironment(q), r = S.simulate(q, en, q.seed, true);
   return { h, surface: r.rec.E[t2] - r.rec.E[t1], mission: r.effMSv };
 });
-// cruise shield: bags of lunar ice or lunar regolith on the four long walls (slides 14, 15, 16, 17)
-const shRun = (o, late) => {
-  const q = Object.assign({}, P, o), en = S.buildEnvironment(q), r = S.simulate(q, en, q.seed, true), h = en.shield;
-  const out = { g: q.cruiseShieldThickness, E: r.effMSv, cruise: r.rec.E[t1] + r.rec.E[n] - r.rec.E[t2], t: h ? h.thicknessM : 0, mass: h ? h.massT : 0 };
-  if (late) { const x = S.lateSummary(q, S.lateSamples(q, en, 800, 5000), 'gyEq'); out.months = x.monthsLost; out.cancer = x.reidCancer.mean; }
-  return out;
-};
-const SHG = [0, 10, 25, 50, 75, 100, 150, 200, 300], shSweep = {};
-for (const k of ['ice', 'regolith']) shSweep[k] = SHG.map((g) => shRun({ cruiseShield: g ? k : 'none', cruiseShieldThickness: g || 75 }, g === 75 || g === 100)).map((r, i) => Object.assign(r, { g: SHG[i] }));
-const geo = S.shieldGeometry(Object.assign({}, P, { cruiseShield: 'regolith', cruiseShieldThickness: 75 }));
-const shield = {
-  sweep: shSweep, areaM2: geo.areaM2, openSky: geo.openSky, module: S.CRUISE_MODULE,
-  rho: { ice: S.CRUISE_SHIELDS.ice.rho, regolith: S.CRUISE_SHIELDS.regolith.rho },
-  label: { ice: S.CRUISE_SHIELDS.ice.label, regolith: S.CRUISE_SHIELDS.regolith.label }, site: S.MATERIALS[S.CRUISE_SHIELDS.regolith.mat].site,
-  alt75: { silica: shRun({ cruiseShield: 'silica', cruiseShieldThickness: 75 }).E, mare: shRun({ cruiseShield: 'mare', cruiseShieldThickness: 75 }).E },
-  left75: shRun({ cruiseShield: 'regolith', cruiseShieldThickness: 75, cruiseShieldReturn: false }).E,
-  comb: { regolith: shRun({ cruiseShield: 'regolith', cruiseShieldThickness: 100, habThickness: 300 }).E,
-          ice: shRun({ cruiseShield: 'ice', cruiseShieldThickness: 100, habThickness: 300 }).E },
-};
 console.log(JSON.stringify({
-  shield,
   E: run.effMSv, rate: run.meanDoseRateGyPerS, nDays: n, dep: P.departure, ret: S.isoFromDay(m.d0 + n),
   tof: [m.tofOut, m.stay, m.tofBack], phase: [e[t1], e[t2] - e[t1], e[n] - e[t2]],
   mcRuns: mc.runs, crew: run.crew.length, pDeath: mc.pDeathPerCrew,
@@ -87,7 +67,6 @@ console.log(JSON.stringify({
 """
 N = json.loads(subprocess.run(['node', '-e', NODE], cwd=HERE, check=True, capture_output=True, text=True).stdout)
 L = N['late']
-SH = N['shield']
 
 
 def f0(v):
@@ -101,10 +80,6 @@ def pc(v, d=1):
 SW = {r['h']: r for r in N['sweep']}
 ORG = {o['key']: o for o in N['organs']}
 WORST = max(N['organs'], key=lambda o: o['fail'])
-ICE_S = {r['g']: r for r in SH['sweep']['ice']}        # ice bags on the four long walls, by g/cm2 per wall
-REG_S = {r['g']: r for r in SH['sweep']['regolith']}   # regolith bags, same layout
-OPEN = SH['openSky']                                   # share of the sky seen through the two open end caps
-
 # ---------- drawing helpers ----------
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(W), Inches(H)
@@ -224,7 +199,7 @@ def picture(slide, buf, x, y, w, h, alt):
     return pic
 
 
-TOTAL = 19
+TOTAL = 15
 AUTHORS = 'Sandra Vermeulen, Zach Perry'
 _n = [0]
 
@@ -645,233 +620,35 @@ for i, (b, l, c) in enumerate([('21 vs 1,030', 'g/cm² of air overhead on Mars v
     text(s, 8.95, y, 3.8, 0.6, b, size=28, font=MONO, color=c)
     text(s, 8.95, y + 0.6, 3.8, 0.8, l, size=12, color=MUTE, line=1.1)
 
-# ---------- 14 · cruise shield: the concept ----------
-I75, R75, I100, R100 = ICE_S[75], REG_S[75], ICE_S[100], REG_S[100]
-s = new_slide('13 · Cruise shield', 'Shield the flight with Moon ice or Moon regolith',
-              'The two cruises deliver most of the dose, so this is where a shield pays. The idea: flat bags of material from the Moon, strapped outside the '
-              '4.5 by 4.5 by 9 metre crew module on its four long walls. The two small end caps stay open for engines and docking; from the middle of the module '
-              f'they are only {pc(OPEN, 0)} of the sky. Two fillings are compared at the same 75 grams per square centimetre per wall. Ice: {I75["t"]:.2f} metres thick, '
-              f'{f0(I75["mass"])} tonnes, mission dose {f0(I75["E"])} mSv. Regolith, the loose soil of the Moon: {R75["t"]:.2f} metres, {f0(R75["mass"])} tonnes, '
-              f'{f0(R75["E"])} mSv. With no shield the mission is {f0(N["E"])} mSv. Regolith is denser, so the bags are thinner, and it does not melt or boil off. '
-              f'Ice shields slightly better for the same mass because it contains hydrogen. Regolith here is real highland soil: the {SH["site"]} composition from the '
-              'Lunar Sourcebook (Heiken, Vaniman and French 1991, Table 7.15), at the Sourcebook’s bulk density of 1.50 ± 0.05 grams per cubic centimetre for the top '
-              '15 centimetres of lunar soil. Caveat: the fuel needed to push this mass to Mars and back is not modelled.', title_size=24)
-ox, oy, sc_ = M + 0.35, 2.55, 0.33  # inches per metre
-iw = 0.8 * sc_                      # bags drawn about 0.8 m thick (schematic)
-LONG, SIDE = SH['module'][2], SH['module'][0]
-text(s, M + 0.35, 2.05, 4, 0.3, f'SIDE VIEW · {LONG:g} m', size=9, font=HEAD, color=MUTE, spc=1.5)
-for yy in (oy, oy + iw + SIDE * sc_):
-    rect(s, ox, yy, LONG * sc_, iw, ICE, 0.55)
-    for k in range(1, int(LONG)):  # one bag per metre
-        rect(s, ox + k * sc_ - 0.008, yy, 0.016, iw, BG, 0.9)
-mod = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(ox), Inches(oy + iw), Inches(LONG * sc_), Inches(SIDE * sc_))
-mod.fill.solid(); mod.fill.fore_color.rgb = rgb(BG); mod.line.color.rgb = rgb(INK2); mod.line.width = Pt(1); mod.shadow.inherit = False
-for xx in (ox, ox + LONG * sc_):
-    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(xx), Inches(oy + iw), Inches(xx), Inches(oy + iw + SIDE * sc_))
-    ln.line.color.rgb = rgb(RED); ln.line.width = Pt(2); ln.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-text(s, ox, oy + iw + SIDE * sc_ / 2 - 0.15, LONG * sc_, 0.3, 'crew module', size=11, color=INK2, align='c')
-text(s, ox, oy + 2 * iw + SIDE * sc_ + 0.12, LONG * sc_, 0.45, ['bags strapped to the four long walls;', 'end caps open (dashed)'], size=11, color=MUTE, align='c', line=1.1)
-ex = ox + LONG * sc_ + 0.55
-text(s, ex, 2.05, 3, 0.3, f'END VIEW · {SIDE:g} m', size=9, font=HEAD, color=MUTE, spc=1.5)
-side = SIDE * sc_
-rect(s, ex, oy, side + 2 * iw, side + 2 * iw, ICE, 0.55)
-mod = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(ex + iw), Inches(oy + iw), Inches(side), Inches(side))
-mod.fill.solid(); mod.fill.fore_color.rgb = rgb(BG); mod.line.color.rgb = rgb(INK2); mod.line.width = Pt(1); mod.shadow.inherit = False
-text(s, ex, oy + side + 2 * iw + 0.12, side + 2 * iw, 0.45, [f'{R75["t"]:.1f} m of regolith', f'or {I75["t"]:.1f} m of ice'], size=11, color=MUTE, align='c', line=1.1)
-text(s, M + 0.35, 5.6, 6.3, 0.9, f'Open end caps: {pc(OPEN, 0)} of the sky seen from the centre.\nNo shield: {f0(N["E"])} mSv. The bags act in flight only, not on Mars.',
-     size=13, color=INK2, line=1.2)
-px, pw_ = 7.35, W - M - 7.35
-text(s, px, 1.95, pw_, 0.3, 'AT 75 g/cm² PER WALL · FOUR LONG WALLS', size=9, font=HEAD, color=MUTE, spc=1.2)
-for k, (name, r, sub) in enumerate([('LUNAR ICE', I75, f'{SH["rho"]["ice"]:g} g/cm³'), ('LUNAR REGOLITH', R75, f'highland soil · {SH["rho"]["regolith"]:g} g/cm³')]):
-    y = 2.3 + k * 1.9
-    panel(s, px, y, pw_, 1.75)
-    text(s, px + 0.3, y + 0.22, pw_ - 0.6, 0.3, [[(name, {}), (f'  ·  {sub}', {'font': MONO, 'color': MUTE, 'spc': 0})]], size=9.5, font=HEAD, color=INK, spc=1.8)
-    for i, (b, l) in enumerate([(f'{r["t"]:.2f} m', 'bag thickness'), (f'{f0(r["mass"])} t', 'total mass'), (f'{f0(r["E"])} mSv', f'mission, from {f0(N["E"])}')]):
-        x = px + 0.3 + i * 1.66
-        text(s, x, y + 0.66, 1.75, 0.45, b, size=22, font=MONO, color=GREEN if i == 2 else INK)
-        text(s, x, y + 1.18, 1.6, 0.4, l, size=11, color=MUTE)
-text(s, px, 6.15, pw_, 0.55, ['Regolith is thinner and easier to store.', 'Ice shields slightly better.'], size=13, color=INK2, line=1.15)
-
-# ---------- 15 · cruise shield: how much ----------
-GS = [r['g'] for r in SH['sweep']['ice']]
-s = new_slide('14 · How much shield', '75–100 g/cm² is the knee, for either material',
-              'More shield keeps helping, but each extra layer helps less. The curves show the whole-mission dose against the mass per square centimetre on each '
-              f'of the four long walls. At 75 to 100 grams per square centimetre, ice brings the mission from {f0(N["E"])} to {f0(I75["E"])}–{f0(I100["E"])} mSv '
-              f'and regolith to {f0(R75["E"])}–{f0(R100["E"])} mSv, both under NASA’s 600 mSv career limit. Expected life lost falls from about {L["months"]:.1f} months to '
-              f'{I75["months"]:.1f}–{I100["months"]:.1f} with ice and {R75["months"]:.1f}–{R100["months"]:.1f} with regolith. Per gram, regolith shields a little less than ice '
-              f'({pc(R100["E"] / I100["E"] - 1, 0)} more mission dose at 100) because it has no hydrogen. But it is 1.6 times denser, so the bags are thinner '
-              f'({R100["t"]:.2f} against {I100["t"]:.2f} metres) and the total mass is similar or slightly lower. Regolith here is real highland soil, the {SH["site"]} '
-              'composition in the Lunar Sourcebook, Table 7.15. The kind of soil hardly matters: at 75 grams per square centimetre highland soil gives '
-              f'{f0(R75["E"])} mSv, mare soil {f0(SH["alt75"]["mare"])} and pure silica {f0(SH["alt75"]["silica"])}. So bag whatever soil is at hand. '
-              'Honest caveats. The model’s gain in thick shields is an upper bound: its secondary radiation is a fitted term that levels off. Full transport codes '
-              'find that behind aluminium the dose equivalent reaches a minimum near 20 grams per square centimetre and then rises as neutrons and light particles '
-              'build up, while behind hydrogen-rich polyethylene it roughly flattens after about 20 (Norman and colleagues 2017, NASA NTRS 20170005580). An earlier '
-              'NASA Langley summary says extra mass only slightly lowers exposure beyond about 40 (Slaba and Clowdsley 2015). Those studies cover aluminium and '
-              'polyethylene, not regolith or ice. The fuel to carry this mass to Mars and back is not modelled.',
-              title_size=24)
-cd = XyChartData()
-for name, rows_ in [('Lunar ice', SH['sweep']['ice']), ('Lunar regolith (highland soil)', SH['sweep']['regolith'])]:
-    se = cd.add_series(name)
-    for r in rows_:
-        se.add_data_point(r['g'], round(r['E'], 1))
-se = cd.add_series('NASA career limit, 600 mSv')
-se.add_data_point(0, 600); se.add_data_point(GS[-1], 600)
-gf = s.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER_LINES, Inches(M), Inches(1.9), Inches(7.4), Inches(4.6), cd)
-ch = gf.chart
-style_chart(ch); quiet_axes(ch, grid=True)
-ch.category_axis.minimum_scale = 0; ch.category_axis.maximum_scale = GS[-1]; ch.category_axis.major_unit = 50
-ch.category_axis.tick_labels.font.name = MONO; ch.category_axis.tick_labels.font.size = Pt(10); ch.category_axis.tick_labels.font.color.rgb = rgb(MUTE)
-ch.value_axis.minimum_scale = 0; ch.value_axis.maximum_scale = 800; ch.value_axis.major_unit = 200
-ch.has_legend = True; ch.legend.position = XL_LEGEND_POSITION.TOP; ch.legend.include_in_layout = False
-ch.legend.font.size = Pt(11); ch.legend.font.color.rgb = rgb(INK2)
-# the two materials differ in line style and marker shape as well as in shade
-for se, c, wdt, dash, mk in zip(ch.plots[0].series, [INK, MUTE, RED], [2.75, 2.25, 1.25],
-                                [MSO_LINE_DASH_STYLE.SOLID, MSO_LINE_DASH_STYLE.DASH, MSO_LINE_DASH_STYLE.SQUARE_DOT],
-                                [XL_MARKER_STYLE.CIRCLE, XL_MARKER_STYLE.SQUARE, XL_MARKER_STYLE.NONE]):
-    se.format.line.color.rgb = rgb(c); se.format.line.width = Pt(wdt); se.format.line.dash_style = dash; se.smooth = False
-    se.marker.style = mk
-    if mk != XL_MARKER_STYLE.NONE:
-        se.marker.size = 7
-        se.marker.format.fill.solid(); se.marker.format.fill.fore_color.rgb = rgb(c if mk == XL_MARKER_STYLE.CIRCLE else BG)
-        se.marker.format.line.color.rgb = rgb(c)
-text(s, M, 6.5, 7.4, 0.25, 'Shield on each of the four long walls, g/cm². Whole-mission effective dose, mSv', size=10, color=DIM)
-text(s, M, 6.76, 7.6, 0.25, f'At 75 g/cm²: highland soil {f0(R75["E"])}, silica only {f0(SH["alt75"]["silica"])}, mare soil {f0(SH["alt75"]["mare"])} mSv: '
-                            'the choice of soil hardly matters.', size=10.5, color=INK2)
-px = 8.35
-panel(s, px, 1.95, W - M - px, 4.6)
-tcols = [0.85, 0.95, 0.9, 1.08]
-for k, (name, tab, rho) in enumerate([('LUNAR ICE', ICE_S, SH['rho']['ice']), ('HIGHLAND SOIL', REG_S, SH['rho']['regolith'])]):
-    by = 2.2 + k * 1.85
-    if k == 0:
-        rect(s, px + 0.3, by + 0.085, 0.34, 0.035, INK)
-    else:
-        ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(px + 0.3), Inches(by + 0.1), Inches(px + 0.64), Inches(by + 0.1))
-        ln.line.color.rgb = rgb(MUTE); ln.line.width = Pt(2.25); ln.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-    text(s, px + 0.78, by, 3.55, 0.25, [[(name, {}), (f'  ·  {rho:g} g/cm³', {'font': MONO, 'color': MUTE, 'spc': 0})]], size=9.5, font=HEAD, color=INK, spc=1.8)
-    for j, hname in enumerate(['g/cm²', 'Thick', 'Mass', 'Mission']):
-        text(s, px + 0.3 + sum(tcols[:j]), by + 0.36, tcols[j], 0.22, hname.upper(), size=8, font=HEAD, color=MUTE, spc=1.2)
-    for i, g in enumerate((50, 75, 100)):
-        r, y = tab[g], by + 0.7 + i * 0.36
-        rect(s, px + 0.3, y - 0.07, W - M - px - 0.6, 0.01, 'FFFFFF', 0.1)
-        for j, v in enumerate([str(g), f'{r["t"]:.2f} m', f'{f0(r["mass"])} t', f'{f0(r["E"])} mSv']):
-            text(s, px + 0.3 + sum(tcols[:j]), y, tcols[j], 0.28, v, size=12, font=MONO, color=INK if j == 3 else INK2)
-text(s, px + 0.3, 5.9, W - M - px - 0.6, 0.55, 'Upper bound in thick shields: transport codes find dose behind aluminium rising again past about 20 g/cm². This model has no such rise.',
-     size=10, color=AMBER, line=1.05)
-
-# ---------- 16 · regolith cassettes: how they would be built ----------
-BAG_KG, BAGS = R75['g'] * 10, round(SH['areaM2'])  # a 1 m x 1 m bag holds g/cm2 x 10 kg; one bag per square metre of wall
-s = new_slide('15 · Cassettes', 'Regolith cassettes: how they would be built',
-              'This slide is design reasoning, not simulation. The model only knows the mass per square centimetre on each wall; it knows nothing about fabric, seals or '
-              f'straps. A cassette is a flat fabric bag of lunar soil. At 75 grams per square centimetre a one-metre-square bag is {R75["t"]:.1f} metres deep and holds '
-              f'{f0(BAG_KG)} kilograms, and the four long walls need about {BAGS} of them; that is arithmetic from the model’s wall area and the soil density. '
-              'What the sources say. Fabric: the landing airbags of the Mars Exploration Rovers were protected by six layers of cloth woven from Vectran fibre '
-              '(JPL press kit, jpl.nasa.gov/news/press_kits/merlandings.pdf); that makes it a candidate here, nothing more. Dust: NASA describes lunar dust as very fine, '
-              'abrasive and sharp, and says it is electrically charged and clings to everything like static '
-              '(nasa.gov/humans-in-space/dust-an-out-of-this-world-problem). Soil: the Lunar Sourcebook defines lunar soil as the part of the regolith finer than one centimetre. '
-              'Escape velocity is 2.38 kilometres per second from the Moon and 11.2 from Earth (NASA NSSDC fact sheets). Supply: the Interlune excavator figure, about 100 '
-              'tonnes of regolith an hour, is the company’s design target for a full-scale prototype built with Vermeer, as reported by space.com on 19 May 2025; it is not a '
-              'demonstrated rate. Sealing, strapping, keep-clear zones and assembly are our own reasoning with no source. The one result here that does come from the model: '
-              f'leaving the bags in Mars orbit makes the return cruise unshielded, and the mission dose is {f0(SH["left75"])} mSv instead of {f0(R75["E"])}. '
-              'The fuel cost of carrying the bags is not modelled.', title_size=24)
-panel(s, W - M - 4.9, 0.4, 4.9, 0.36)
-dot(s, W - M - 4.67, 0.58, 0.11, AMBER)
-text(s, W - M - 4.5, 0.4, 4.4, 0.36, 'DESIGN REASONING, NOT SIMULATED', size=8.5, font=HEAD, color=AMBER, spc=1.4, anchor='m')
-cas = [('Bag and fabric', f'A flat bag, 1 × 1 m, filled {R75["t"]:.1f} m deep: {f0(BAG_KG)} kg each, about {BAGS} for the four long walls. '
-                          'A candidate fabric: woven Vectran, the cloth that protected the Mars rover landing airbags.'),
-       ('Sealing', 'Lunar dust is very fine, abrasive and clings like static (NASA). So: a dust-tight liner, and a rolled, clamped or heat-sealed fill end. '
-                   'Fill on the Moon, in vacuum, so no gas is trapped.'),
-       ('Tethering, keep-clear', 'Webbing straps to hard points, or a net over the bags, sized for engine burns. Keep clear of thrusters, radiators, '
-                                 'solar arrays, docking ports and windows. So the end caps stay open.'),
-       ('Supply', 'Interlune’s full-scale prototype excavator, built with Vermeer, is designed for about 100 t of regolith an hour (company target). '
-                  f'At that rate {f0(R75["mass"])} t is under two hours of digging.'),
-       ('Assembly in lunar orbit', 'Lunar soil is the part of the regolith finer than 1 cm; leave larger rocks out. Escape velocity is 2.38 km/s from the Moon, '
-                                   '11.2 from Earth. Attach by robot arm or spacewalk before departure.'),
-       ('Do not leave them at Mars', f'Dropping the bags in Mars orbit saves return fuel, but the return cruise is then unshielded: {f0(SH["left75"])} mSv '
-                                     f'instead of {f0(R75["E"])} (model, 75 g/cm²). Keep them on, or re-attach.')]
-assert R75['mass'] / 100 < 2
-cw, chh = (W - 2 * M - 2 * 0.3) / 3, 2.3
-for i, (t, b) in enumerate(cas):
-    x, y = M + (i % 3) * (cw + 0.3), 1.95 + (i // 3) * (chh + 0.2)
-    panel(s, x, y, cw, chh)
-    dot(s, x + 0.38, y + 0.45, 0.12, GREEN if i == 5 else INK2)
-    text(s, x + 0.6, y + 0.3, cw - 0.8, 0.35, t, size=15, bold=True)
-    text(s, x + 0.3, y + 0.82, cw - 0.6, 1.4, b, size=12, color=INK2, line=1.13)
-
-# ---------- 17 · what it would take ----------
-CR, CI = SH['comb']['regolith'], SH['comb']['ice']
-s = new_slide('16 · What it would take', 'Under the limit: shield in flight, rock on Mars',
-              f'Two shields together, in one simulation: regolith bags at 100 grams per square centimetre on the four long walls for both cruises, and two metres of '
-              f'regolith over the habitat on Mars. The default mission falls from {f0(N["E"])} mSv to {f0(R100["E"])} with the bags alone, and to {f0(CR)} with both. '
-              f'With ice bags instead the figures are {f0(I100["E"])} and {f0(CI)}. Burying the habitat alone gives {f0(SW[300]["mission"])}. All of these are under NASA’s '
-              '600 mSv career limit. Caveats: at 100 grams per square centimetre the flight-shield gain is an upper bound, because the model only approximates neutron build-up '
-              f'in thick shields; the fuel to carry about {f0(R100["mass"])} tonnes of bags to Mars and back is not modelled. The flight bags are real lunar highland soil '
-              '(Lunar Sourcebook, Table 7.15); the cover over the Mars habitat is Martian soil, still modelled as plain silica, SiO2, as a stand-in. '
-              'The other levers are timing and speed: flying near solar maximum and shortening the transits both help, while a thicker aluminium hull barely does, '
-              'because it trades iron nuclei for secondary radiation.', title_size=24)
-cd = CategoryChartData()
-cd.categories = ['Default mission', '+ regolith bags in flight (100 g/cm²)', '+ 2 m of regolith on Mars']
-cd.add_series('mSv', [round(N['E']), round(R100['E']), round(CR)])
-gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(M), Inches(2.25), Inches(7.3), Inches(3.4), cd)
-ch = gf.chart
-style_chart(ch); quiet_axes(ch, grid=False, val_visible=False)
-ch.has_legend = False; ch.category_axis.reverse_order = True
-ch.value_axis.minimum_scale = 0; ch.value_axis.maximum_scale = 900
-pl = ch.plots[0]; pl.gap_width = 50; pl.has_data_labels = True
-dl = pl.data_labels; dl.number_format = '0" mSv"'; dl.number_format_is_linked = False; dl.position = XL_LABEL_POSITION.OUTSIDE_END
-dl.font.size = Pt(12); dl.font.name = MONO; dl.font.color.rgb = rgb(INK)
-for i, c in enumerate([RED, AMBER, GREEN]):
-    pt = pl.series[0].points[i]; pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(c)
-text(s, M, 1.95, 7.3, 0.3, 'WHOLE-MISSION EFFECTIVE DOSE · NASA LIMIT 600 mSv', size=9, font=HEAD, color=MUTE, spc=1.2)
-text(s, M, 5.8, 7.3, 0.7, f'One simulation with both shields. With ice bags instead of regolith: {f0(I100["E"])}, then {f0(CI)} mSv. '
-                          'Fuel to carry the bags is not modelled.', size=11, color=DIM, line=1.1)
-px = 8.35
-panel(s, px, 1.95, W - M - px, 4.6)
-text(s, px + 0.3, 2.2, 4, 0.3, 'OTHER LEVERS · WHOLE MISSION', size=9.5, font=HEAD, color=MUTE, spc=1.8)
-lev = [('625', 'fly at solar maximum (1,439 at minimum)'), ('506', '90-day transits instead of 180'),
-       ('592', '40 g/cm² polyethylene hull'), ('662', '40 g/cm² aluminium hull: barely helps')]
-for i, (b, l) in enumerate(lev):
-    y = 2.7 + i * 0.92
-    rect(s, px + 0.3, y - 0.14, W - M - px - 0.6, 0.01, 'FFFFFF', 0.1)
-    text(s, px + 0.3, y, 1.1, 0.4, b, size=20, font=MONO, color=INK)
-    text(s, px + 1.4, y + 0.04, W - M - px - 1.65, 0.75, l, size=12, color=MUTE, line=1.1)
-
-# ---------- 18 · limits ----------
-s = new_slide('17 · Limits', 'What this model cannot tell you',
-              'Eight things to keep in mind. The 84% secondary share is fitted, not transported, so the split between primaries and secondaries is the weakest number. '
+# ---------- 14 · limits ----------
+s = new_slide('13 · Limits', 'What this model cannot tell you',
+              'Six things to keep in mind. The 84% secondary share is fitted, not transported, so the split between primaries and secondaries is the weakest number. '
               'Geometry is one-dimensional, the thresholds are conventional ones, risk is assumed linear with no threshold, and nobody has measured how heavy ions '
-              'harm blood vessels or the human brain. Two limits belong to the flight shield. First, the fuel needed to push '
-              f'{f0(R75["mass"])} to {f0(I100["mass"])} tonnes of ice or regolith to '
-              'Mars and back is not modelled, so the shield looks cheaper here than it is. Second, neutrons build up inside thick shields. Full transport codes find that '
-              'behind aluminium the dose equivalent has a minimum near 20 grams per square centimetre and then rises (Norman and colleagues 2017, NASA NTRS 20170005580); '
-              'those studies did not cover regolith or ice. This model has no such rise, so its gain in thick shields is an upper bound. '
+              'harm blood vessels or the human brain. '
               'This is a physics argument, not medical clearance.')
 lim = [('Secondaries fitted', 'The 84% share is fitted to Curiosity, not transported. Full codes give heavy ions more.'),
        ('One-dimensional', 'Organs sit at one depth in a slab; real bodies are shielded differently from every side.'),
        ('Thresholds', 'First-effect thresholds are ICRP 118 values; limits are NASA-STD-3001. Organ failure doses are illustrative, with no source.'),
        ('Linear, no threshold', 'Risk is proportional to dose all the way down. Debated below about 0.5 Gy.'),
        ('Heavy-ion RBE unknown', 'No measured heavy-ion RBE for blood vessels, and no human coefficient for the brain.'),
-       ('Shield mass not costed', f'The fuel to push {f0(R75["mass"])}–{f0(I100["mass"])} t of bags to Mars and back is not modelled.'),
-       ('Neutron build-up', 'Codes find dose behind aluminium rising past about 20 g/cm². Not in this model: thick-shield gains are an upper bound.'),
        ('Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.')]
 cw, chh = (W - 2 * M - 3 * 0.25) / 4, 2.2
 for i, (t, b) in enumerate(lim):
     x, y = M + (i % 4) * (cw + 0.25), 1.95 + (i // 4) * (chh + 0.3)
     panel(s, x, y, cw, chh)
-    dot(s, x + 0.36, y + 0.42, 0.12, AMBER if i < 7 else RED)
+    dot(s, x + 0.36, y + 0.42, 0.12, AMBER if i < 5 else RED)
     text(s, x + 0.56, y + 0.3, cw - 0.7, 0.5, t, size=13, bold=True, line=1.05)
     text(s, x + 0.28, y + 0.95, cw - 0.56, 1.15, b, size=12, color=INK2, line=1.15)
 
-# ---------- 19 · sources ----------
-INTERLUNE = 'https://www.space.com/astronomy/moon/moon-mining-machine-interlune-unveils-helium-3-harvester-prototype-photo'
-s = new_slide('18 · Sources', 'Sources',
+# ---------- 15 · sources ----------
+s = new_slide('14 · Sources', 'Sources',
               'The model leans on measured data at every step: Mewaldt for the abundances, Curtis and Letaw for cell-hit rates, Curiosity for the cruise and surface doses, '
-              'and Little and Cucinotta for the late effects. Lunar soil compositions are from the Lunar Sourcebook (Heiken, Vaniman and French, editors, 1991), chapter 7, '
-              'Table 7.15, and its bulk density from chapter 9: lpi.usra.edu/publications/books/lunar_sourcebook . Mean excitation energies are from the NIST STAR database: '
-              'physics.nist.gov/cgi-bin/Star/compos.pl . The thick-shield caveat rests on Norman, Clowdsley, Slaba, Heilbronn, Zeitlin and colleagues, “Early Results from the '
+              'and Little and Cucinotta for the late effects. '
+              'Thick-shield transport results: Norman, Clowdsley, Slaba, Heilbronn, Zeitlin and colleagues, “Early Results from the '
               'Advanced Radiation Protection Thick GCR Shielding Project”, conference paper, Applied Space Environments Conference 2017, Huntsville, Alabama, 15–19 May 2017, '
-              'https://ntrs.nasa.gov/citations/20170005580 , and on Slaba and Clowdsley, “Radiation Hazard for Deep Space Human Exploration”, slides, 7th Space Weather and '
-              'NASA Robotic Mission Ops Workshop, Goddard Space Flight Center, 29–30 September 2015. The regolith supply figure is a company design target reported for the '
-              f'Interlune and Vermeer prototype excavator: {INTERLUNE} . The full list with links is in the README and the Paper view.')
+              'https://ntrs.nasa.gov/citations/20170005580 ; Slaba and Clowdsley, “Radiation Hazard for Deep Space Human Exploration”, slides, 7th Space Weather and '
+              'NASA Robotic Mission Ops Workshop, Goddard Space Flight Center, 29–30 September 2015'
+              '. The full list with links is in the README and the Paper view.')
 src = [('Mewaldt 1988', 'Elemental composition and energy spectra of galactic cosmic rays · JPL Publication 88-28'),
        ('Curtis & Letaw 1989', 'Galactic cosmic rays and cell-hit frequencies outside the magnetosphere'),
        ('Zeitlin et al. 2013', 'Science 340:1080 · Curiosity cruise dose'),
@@ -882,10 +659,7 @@ src = [('Mewaldt 1988', 'Elemental composition and energy spectra of galactic co
        ('NASA-STD-3001', 'Volume 1 Rev C, Table 4.8-1 · OCHMO technical brief TB-020'),
        ('ICRP 60 · 103 · 118', 'Quality factor · 5% per Sv · tissue thresholds'),
        ('Norman et al. 2017', 'Thick GCR Shielding Project, early results · NASA NTRS 20170005580'),
-       ('Slaba & Clowdsley 2015', 'Radiation Hazard for Deep Space Human Exploration · NASA Langley slides'),
-       ('Heiken, Vaniman & French (eds.) 1991', 'Lunar Sourcebook · Table 7.15 soil compositions; chapter 9 bulk density'),
-       ('NIST STAR database', 'Mean excitation energies of the elements and silicon dioxide'),
-       ('Interlune & Vermeer 2025', 'Prototype lunar regolith excavator, about 100 t per hour (design target)')]
+       ('Slaba & Clowdsley 2015', 'Radiation Hazard for Deep Space Human Exploration · NASA Langley slides')]
 half = (W - 2 * M - 0.4) / 2
 for i, (a, b) in enumerate(src):
     x, y = M + (i // 7) * (half + 0.4), 1.95 + (i % 7) * 0.635
@@ -893,7 +667,6 @@ for i, (a, b) in enumerate(src):
     text(s, x, y, half, 0.26, a, size=13, bold=True)
     text(s, x, y + 0.27, half, 0.26, b, size=11.5, color=MUTE)
 text(s, M, 6.42, W - 2 * M, 0.25, 'Also: Usoskin 2005, Letaw 1983, Westfall 1979, Reames 1995/2014, Feynman 1993, Glover 2008, Cucinotta 2020, Parihar 2015, NASA CNS report 2016. Full list in the Paper view.', size=10, color=DIM)
-text(s, M, 6.68, W - 2 * M, 0.22, 'Interlune: ' + INTERLUNE.replace('https://www.', ''), size=9, font=MONO, color=DIM)
 
 assert _n[0] == TOTAL, _n[0]
 cp = prs.core_properties  # the default template carries its creator's name: replace it

@@ -20,11 +20,11 @@ The page has six views and a settings drawer:
 |---|---|
 | **Flight** | A 3D map of the inner solar system with the flight path, the Sun's magnetic spiral and the cosmic-ray rain. Drag to orbit, scroll to zoom, or pick a camera (Auto, System, Ship, Top). Below it: dose, dose by particle group, organs. On the right: verdict, destination, crew health, solar activity. |
 | **Particles** | Every element from hydrogen to nickel, plus the secondary radiation. Five ways to look: periodic table, ranking, energy spectrum, a cell-scale view of tracks crossing nuclei, and a sortable data table. Five measures: biological dose, absorbed dose, particle count, cell hits, and the share stopped by shielding. |
-| **Verdict** | The argument as six claims, the 2,000-mission re-fly, a "Ways to cut the dose" table that compares the cruise-shield methods for the settings on screen (click a row to apply it), and a list of what is and is not simulated. |
+| **Verdict** | The argument as six claims, the 2,000-mission re-fly, and a list of what is and is not simulated. |
 | **Long-term** | What happens to the crew over the rest of their lives after they come home. 800 missions are re-flown in the page (recomputed when settings change) and turned into expected months of life lost, the odds of no radiation death, a cancer death or a circulatory death (a 100-person dot grid), and cards for cancer, heart attack, stroke, cataract and brain, each with its formula solved. Also a comparison with Cucinotta et al. 2013 and a switch between RBE-weighted Gy-Eq (central) and absorbed Gy (lower bound) for heart and eyes. |
-| **Paper** | A research-paper write-up generated from the settings on screen: all 30 equations for the particles, the biology, the late effects and the cruise shield, each followed by its solved numbers, plus tables for every element, every organ and every crew member, and the validation checks recomputed in the page. Section 10 covers in-flight shielding with lunar ice or regolith. "Print or save as PDF" exports it. |
-| **Slides** | The 19-slide deck, one 16:9 slide at a time: arrows or the arrow keys, a numbered strip to jump, and **Download .pptx**. Every number is recomputed from the settings on screen (the Mars-regolith bars re-fly the mission at five thicknesses when the view opens). Slides 14 to 17 cover the cruise shield for both materials and are computed when you first reach them. The downloadable `iron-rain-deck.pptx` is a snapshot of the default mission, with speaker notes on every slide. |
-| **Settings** | Every parameter, in a drawer that opens from the top-right button. The map and the numbers update as you move a slider. The Shielding tab ends with the cruise shield (see below). |
+| **Paper** | A research-paper write-up generated from the settings on screen: all 26 equations for the particles, the biology and the late effects, each followed by its solved numbers, plus tables for every element, every organ and every crew member, and the validation checks recomputed in the page. "Print or save as PDF" exports it. |
+| **Slides** | The 15-slide deck, one 16:9 slide at a time: arrows or the arrow keys, a numbered strip to jump, and **Download .pptx**. Every number is recomputed from the settings on screen (the Mars-regolith bars re-fly the mission at five thicknesses when the view opens). The downloadable `iron-rain-deck.pptx` is a snapshot of the default mission, with speaker notes on every slide. |
+| **Settings** | Every parameter, in a drawer that opens from the top-right button. The map and the numbers update as you move a slider. The Shielding tab is hidden from the drawer for now; its parameters keep their defaults in `sim-core.js`. |
 
 Every parameter lives in `DEFAULTS` at the top of `sim-core.js`.
 
@@ -57,58 +57,11 @@ So the claim "no acute death and no organ failure" holds with a wide margin. The
 | Cosmic rays ×10 (nearby supernova) | 7369 | 32 | 961 | 96 | 0.0% | 1.8% |
 | Cosmic rays ×100 | 73659 | 96 | 9596 | 960 | 21% | 17% |
 
-What moves the answer: when you fly in the solar cycle (factor of two), how long you are in transit, and how harmful dense tracks really are. What barely moves it: a thicker aluminium hull. It stops iron nuclei but replaces them with secondary radiation. A much thicker layer of lunar ice or regolith outside the hull does help; see the next section.
+What moves the answer: when you fly in the solar cycle (factor of two), how long you are in transit, and how harmful dense tracks really are. What barely moves it: a thicker aluminium hull. It stops iron nuclei but replaces them with secondary radiation.
 
-## Cruise shield: lunar ice or lunar regolith in flight
+## Shielding added after launch: out of scope
 
-An optional second layer for the two cruises: bags ("cassettes") of lunar ice, lunar soil or refined silica tethered outside the crew module. It is off by default, so the default mission is unchanged. It acts only in flight; on Mars the habitat's cover does the work (that cover is still modelled as SiO₂, a stand-in for Martian soil).
-
-| Setting (Shielding tab) | Parameter | Values |
-|---|---|---|
-| Method | `cruiseShield` | `none`; `ice` Lunar ice (0.92 g/cm³); `regolith` Lunar regolith, highland soil; `mare` Lunar regolith, mare soil; `silica` Silica only (refined). The three soil-like fills use 1.5 g/cm³ |
-| Thickness per covered face | `cruiseShieldThickness` | 5–300 g/cm². The drawer shows the bag thickness in metres and the total mass in tonnes |
-| Coverage | `cruiseShieldCover` | Four long walls (end caps open, 12.8% of the sky) or all six faces |
-| After Mars | `cruiseShieldReturn` | Keep for the return, or leave in Mars orbit (the return cruise then has the hull only) |
-
-What the regolith is made of (`S.LUNAR_SOILS`, `S.MATERIALS.lunarHighland`, `S.MATERIALS.lunarMare`): measured oxide compositions from the Lunar Sourcebook, Table 7.15. Each element enters the stopping power and the nuclear cross-sections separately.
-
-| | Highland soil (Apollo 16 average) | Mare soil (Apollo 11 soil 10002) | Silica only |
-|---|---|---|---|
-| SiO₂ / TiO₂ / Al₂O₃ / FeO / MgO / CaO, wt % | 45.0 / 0.54 / 27.3 / 5.1 / 5.7 / 15.7 | 42.2 / 7.8 / 13.6 / 15.3 / 7.8 / 11.9 | 100 / – / – / – / – / – |
-| Cr₂O₃ / MnO / Na₂O / K₂O, wt % | 0.33 / 0.30 / 0.46 / 0.17 | 0.30 / 0.20 / 0.47 / 0.16 | – |
-| Z/A | 0.4950 | 0.4918 | 0.4993 |
-| Mean excitation energy, eV | 149.3 | 159.1 | 139 |
-| Mean atomic mass | 21.69 | 22.94 | 20.03 |
-
-The mean excitation energy is Bragg additivity over the elemental values of the NIST STAR database, scaled by one factor so that SiO₂ gives NIST's 139.2 eV. Bulk density: the Lunar Sourcebook gives a typical 1.50 ± 0.05 g/cm³ for the top 15 cm of lunar soil and 1.66 ± 0.05 g/cm³ for the top 60 cm; the model uses 1.5.
-
-How it is calculated: the crew sits at the centre of a 4.5 × 4.5 × 9 m box. For each of 20,000 directions the shield path is ρ·(s_out − s_in), and the cabin dose is the average over the sky of the dose behind that path plus the hull. `S.shieldGeometry(params)` returns thickness, mass and open-sky share; `S.buildEnvironment(params).shield` holds the same for a built environment.
-
-Default mission, four long walls, shield kept for both cruises (no shield: 739.8 mSv). Mission dose in mSv:
-
-| g/cm² per wall | Ice | Highland soil | Mare soil | Silica only | Thickness, mass: ice | Thickness, mass: soils and silica |
-|---|---|---|---|---|---|---|
-| 50 | 520.6 | 547.0 | 550.0 | 543.2 | 0.54 m, 91 t | 0.33 m, 87 t |
-| 75 | 468.0 | 492.9 | 496.0 | 488.8 | 0.82 m, 144 t | 0.50 m, 135 t |
-| 100 | 431.5 | 453.5 | 456.7 | 449.6 | 1.09 m, 201 t | 0.67 m, 186 t |
-| 200 | 362.8 | 371.9 | 374.2 | 369.0 | 2.17 m, 481 t | 1.33 m, 420 t |
-
-Highland soil left in Mars orbit: 594.8 mSv at 75 g/cm², 571.9 at 100. Highland soil at 100 g/cm² in flight plus 2 m of cover over the Mars habitat: 238.2 mSv in one simulation. Highland soil at 100 g/cm² on all six faces: 407.0 mSv, 254 t.
-
-What this says: the choice of soil hardly matters. Real lunar soil is about 1% worse than pure silica (4 mSv at 75 g/cm²) and mare soil under 1% worse again. Ice is about 5% better than any of them per g/cm². Silica cannot be sieved out of lunar soil: quartz is rare on the Moon and more than 99% of lunar silicon is in the silicate minerals plagioclase, pyroxene and olivine (Korotev). So bag whatever soil is at hand.
-
-Where it shows in the page: the Flight view labels the hull and the shield and draws the bags on the cabin; the Verdict view compares all four materials; the Paper view (section 10) has the method, equations 27–30, the composition table, the sweep for all four materials and a "Cassette design (not simulated)" subsection; slides 14–17 show ice and highland soil.
-
-Speed: the first use of a material computes its transport tables, about 10 seconds, with a notice on screen. After that, thickness, coverage and the return choice are instant. The method comparison needs all four materials (about 40 seconds cold, one material at a time with progress shown), so it is computed only when the Paper view or a shield slide is opened, or from the "Compare methods" button in the Verdict view. Changing the hull with a shield selected costs the 10 seconds again.
-
-Caveats:
-
-- The secondary-radiation term is fitted and saturates, so in this model more shield never raises the dose. For aluminium, NASA's thick-shield project reports a minimum in dose equivalent near 20–40 g/cm² and a rise beyond it from neutron build-up, while hydrogen-rich polyethylene flattens instead (Norman et al. 2017; Slaba & Clowdsley 2015). Neither source covers lunar soil. Soil has no hydrogen, so read the gain shown beyond about 50 g/cm² as an upper bound; that is our reasoning, not a published result.
-- Per g/cm², soil shields about 5% worse than ice, but it is 1.6 times denser, so the bags are thinner and the total mass is similar.
-- Grain size does not change the shielding in this model, only the bulk density and so the bag thickness. The compositions are for soil, which the Lunar Sourcebook defines as the part of the regolith finer than 1 cm.
-- The shield mass (135–186 t of soil at 75–100 g/cm²) must be pushed to Mars and back. That propellant is not modelled.
-- One crew position at the centre of an empty module; the hull is taken at normal incidence on every ray; neutrons scattered through the open end caps are not followed.
-- The cassette sealing, tethering and assembly are engineering reasoning in the Paper view and on slide 16. They are not simulated. Woven Vectran is named as a candidate fabric only because the Mars Exploration Rover landing airbags were protected by six layers of it (JPL press kit, 2004).
+The page covers only the shielding the ship launches with (hull, storm shelter) and what Mars itself provides (air, the planet blocking half the sky, regolith over the habitat). Shielding gathered after launch, such as lunar ice or lunar regolith tethered around the crew module for the cruises, is not shown in any view. `sim-core.js` still contains that model (`cruiseShield`, `S.CRUISE_SHIELDS`, `S.shieldGeometry`, `S.LUNAR_SOILS`) and `node check.js` still tests it, but it is off by default and the page never turns it on.
 
 ## Late effects after return (Long-term view)
 
@@ -224,8 +177,3 @@ With the common heavy-ion factor at 1 (pure Mewaldt ratios to helium) the four h
 - Heavy-ion cancer risk: [NASA evidence report](https://humanresearchroadmap.nasa.gov/Evidence/reports/Cancer.pdf), [non-targeted effects and Mars risk](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5431989/), [Harderian gland analysis finding no such term](https://pubmed.ncbi.nlm.nih.gov/32330076/)
 - Late effects: [Little et al. 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556625/), *Environ Health Perspect* 120(11):1503–1511 (circulatory disease meta-analysis); Cucinotta et al. 2013, *PLOS ONE* 8:e74988 (Mars mission REID, years of life lost); Cucinotta, Cacao, Kim & Saganti 2020, "Cancer and circulatory disease risks for a human mission to Mars: Private mission considerations", *Acta Astronautica* 166:529 (abstract read: circulatory vs cancer life loss); [Parihar et al. 2015, "What happens to your brain on the way to Mars"](https://pmc.ncbi.nlm.nih.gov/articles/PMC4500198/), *Science Advances* 1(4):e1400256; [Nelson, Simonsen & Huff 2016, NASA evidence report on central nervous system risks](https://humanresearchroadmap.nasa.gov/evidence/reports/CNS.pdf); [United States Life Tables, 2022](https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr74-02.pdf); [Mortality in the United States, 2024](https://www.cdc.gov/nchs/products/databriefs/db548.htm)
 - Thick shields: Norman, Clowdsley, Slaba, Heilbronn, Zeitlin et al., "Early Results from the Advanced Radiation Protection Thick GCR Shielding Project", Applied Space Environments Conference (ASEC) 2017, Huntsville, AL, 15–19 May 2017, [NASA NTRS 20170005580](https://ntrs.nasa.gov/citations/20170005580); Slaba & Clowdsley, ["Radiation Hazard for Deep Space Human Exploration"](https://ccmc.gsfc.nasa.gov/publicData/SWxWorkshops/2015/Slaba1_radhazard_gsfc-swrc_sep2015_tcs.pdf), NASA Langley Research Center, 7th Space Weather and NASA Robotic Mission Ops Workshop, 29–30 September 2015
-- Lunar soil: Heiken, Vaniman & French (eds.) 1991, *Lunar Sourcebook*, [chapter 7](https://www.lpi.usra.edu/publications/books/lunar_sourcebook/pdf/Chapter07.pdf) (Table 7.15, soil compositions) and [chapter 9](https://www.lpi.usra.edu/publications/books/lunar_sourcebook/pdf/Chapter09.pdf) (bulk density); Korotev, ["The chemical composition of lunar soil"](https://sites.wustl.edu/meteoritesite/items/the-chemical-composition-of-lunar-soil/), Washington University in St. Louis; Gaier 2005, "The Effects of Lunar Dust on EVA Systems During the Apollo Missions", NASA/TM—2005-213610, [NTRS 20050160460](https://ntrs.nasa.gov/citations/20050160460)
-- Mean excitation energies: [NIST STAR database, material composition pages](https://physics.nist.gov/cgi-bin/Star/compos.pl?matno=245)
-- Escape velocities: NASA NSSDCA [Moon](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) and [Earth](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) fact sheets (2.38 and 11.186 km/s)
-- Fabric candidate: [NASA JPL, "Mars Exploration Rover Landings" press kit, January 2004](https://www.jpl.nasa.gov/news/press_kits/merlandings.pdf) (airbags protected by six layers of cloth woven from Vectran)
-- Regolith supply: space.com, 19 May 2025, ["Moon mining machine: Interlune unveils helium-3 harvester prototype"](https://www.space.com/astronomy/moon/moon-mining-machine-interlune-unveils-helium-3-harvester-prototype-photo) (a full-scale prototype developed with Vermeer, designed for about 100 metric tons of regolith per hour; a company design target)
