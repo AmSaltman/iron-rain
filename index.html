@@ -407,6 +407,7 @@ table.pt td.t{font-size:13px;white-space:normal;text-align:left;color:var(--ink-
 .ptabs{display:flex;gap:4px 14px;padding:12px 24px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .ptabs button{all:unset;cursor:pointer;padding:5px 0 9px;font:400 10.5px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .ptabs button:hover{color:var(--ink)}
+.ptabs button[hidden]{display:none}
 .ptabs button.on{color:var(--ink);border-bottom-color:var(--gold)}
 .ptabs button:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
 #controls{flex:1;min-height:0;overflow:auto;padding:18px 24px 8px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
@@ -1026,11 +1027,12 @@ select option{background:#232324}
   const fmtCtl = (c, v) => (c.pct ? (v * 100).toFixed(c.step < 0.01 ? 1 : 0) + '%' : (c.log ? sig(v, 2) : String(+v.toFixed(3))) + (c.u || ''));
   const setFill = (inp) => inp.style.setProperty('--p', (100 * (inp.value - inp.min)) / (inp.max - inp.min || 1) + '%');
   let activeTab = 0;
+  const HIDDEN_TABS = new Set(['Shielding']); // built (so syncControls/ctlState still see them) but not shown in the drawer
   function buildControls() {
     const tabs = $('ptabs'), host = $('controls'); tabs.innerHTML = ''; host.innerHTML = '';
     CTRL.forEach(([title, items], gi) => {
       const tb = document.createElement('button'); tb.textContent = title; tb.setAttribute('role', 'tab'); tb.id = 'tab' + gi;
-      tb.onclick = () => selectTab(gi); tabs.appendChild(tb);
+      tb.onclick = () => selectTab(gi); tb.hidden = HIDDEN_TABS.has(title); tabs.appendChild(tb);
       const box = document.createElement('div'); box.className = 'ctl'; box.id = 'pane' + gi; box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', 'tab' + gi);
       for (const c of items) {
         if (c.t === 'head') {
