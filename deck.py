@@ -10,6 +10,7 @@ viewers without them installed get a substitute sans.
 import io
 import json
 import os
+import re
 import subprocess
 
 from PIL import Image, ImageDraw
@@ -197,6 +198,107 @@ def picture(slide, buf, x, y, w, h, alt):
     pic.line.color.rgb = rgb('FFFFFF'); pic.line.width = Pt(0.75)
     alpha(pic._element.spPr.find(qn('a:ln')), 0.2)
     return pic
+
+
+def limit_figures(share):
+    """The six Limits pictures, [description, SVG content] on a 294 x 118 field, from limitFigures() in index.html."""
+    with open(os.path.join(HERE, 'index.html'), encoding='utf8') as f:
+        js = re.search(r'// limits-figures:start(.*?)// limits-figures:end', f.read(), re.S).group(1)
+    js += f'\nconsole.log(JSON.stringify(limitFigures({json.dumps(share)})));'
+    return json.loads(subprocess.run(['node', '-'], input=js, check=True, capture_output=True, encoding='utf8').stdout)
+
+
+def svg_picture(slide, x, y, w, alt, svg):
+    """Redraw simple SVG (image, path with absolute M L H V C Z, rect, circle, ellipse, text) as one group of native shapes."""
+    k = w / 294
+    grp = slide.shapes.add_group_shape()
+    grp._element.nvGrpSpPr.cNvPr.set('descr', alt)
+    SH = grp.shapes
+
+    def style(sh, e):
+        fill, stroke = e.get('fill', 'none'), e.get('stroke')
+        if fill == 'none':
+            sh.fill.background()
+        else:
+            sh.fill.solid(); sh.fill.fore_color.rgb = rgb(fill[1:].upper())
+            if e.get('fill-opacity'):
+                alpha(sh._element.spPr.find(qn('a:solidFill')), float(e.get('fill-opacity')))
+        if stroke:
+            sh.line.color.rgb = rgb(stroke[1:].upper()); sh.line.width = Pt(float(e.get('stroke-width')) * k * 72)
+            if e.get('stroke-dasharray'):
+                sh.line.dash_style = MSO_LINE_DASH_STYLE.SQUARE_DOT
+            ln = sh._element.spPr.find(qn('a:ln'))
+            if e.get('stroke-linecap') == 'round':
+                ln.set('cap', 'rnd')
+            if e.get('stroke-linejoin') == 'round':
+                etree.SubElement(ln, qn('a:round'))
+        else:
+            sh.line.fill.background()
+        sh.shadow.inherit = False
+        for ref in sh._element.iter(qn('a:effectRef')):   # some viewers still draw the theme shadow inside groups
+            ref.set('idx', '0')
+
+    def at(px, py):
+        return Inches(x + px * k), Inches(y + py * k)
+
+    def path(d):
+        subs, cur = [], (0.0, 0.0)
+        for cmd, args in re.findall(r'([A-Za-z])([^A-Za-z]*)', d):
+            v = [float(n) for n in re.findall(r'-?[\d.]+', args)]
+            if cmd == 'Z':
+                subs[-1][1] = True
+            elif cmd in 'HV':
+                cur = (v[0], cur[1]) if cmd == 'H' else (cur[0], v[0])
+                subs[-1][0].append(cur)
+            elif cmd == 'C':   # curves become short straight segments
+                for i in range(0, len(v), 6):
+                    p = [cur] + [(v[i + j], v[i + j + 1]) for j in (0, 2, 4)]
+                    for n in range(1, 17):
+                        t = n / 16; b = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)
+                        subs[-1][0].append(tuple(sum(bi * q[a] for bi, q in zip(b, p)) for a in (0, 1)))
+                    cur = p[3]
+            elif cmd in 'ML':
+                for i in range(0, len(v), 2):
+                    cur = (v[i], v[i + 1])
+                    if cmd == 'M' and i == 0:
+                        subs.append([[cur], False])
+                    else:
+                        subs[-1][0].append(cur)
+            else:
+                raise ValueError(f'path command {cmd} is not supported')
+        fb = SH.build_freeform(*at(*subs[0][0][0]), scale=1.0)
+        for i, (pts, closed) in enumerate(subs):
+            if i:
+                fb.move_to(*at(*pts[0]))
+            fb.add_line_segments([at(*q) for q in pts[1:]], close=closed)
+        return fb.convert_to_shape()
+
+    for e in etree.fromstring(f'<svg>{svg}</svg>'):
+        g = lambda name: float(e.get(name, 0))
+        if e.tag == 'image':
+            SH.add_picture(os.path.join(HERE, e.get('href')), *at(g('x'), g('y')), Inches(g('width') * k), Inches(g('height') * k))
+            continue
+        if e.tag == 'path':
+            sh = path(e.get('d'))
+        elif e.tag == 'rect':
+            r = g('rx')
+            sh = SH.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE if r else MSO_SHAPE.RECTANGLE, *at(g('x'), g('y')), Inches(g('width') * k), Inches(g('height') * k))
+            if r:
+                sh.adjustments[0] = min(0.5, r / min(g('width'), g('height')))
+        elif e.tag in ('circle', 'ellipse'):
+            rx, ry = (g('r'), g('r')) if e.tag == 'circle' else (g('rx'), g('ry'))
+            sh = SH.add_shape(MSO_SHAPE.OVAL, *at(g('cx') - rx, g('cy') - ry), Inches(2 * rx * k), Inches(2 * ry * k))
+        elif e.tag == 'text':
+            size = g('font-size') * k * 72 * 0.95; tw, th = 2.4, size / 72 * 1.2
+            anchor = e.get('text-anchor')
+            left = x + g('x') * k - {'start': 0, 'middle': tw / 2, 'end': tw}[anchor]
+            text(grp, left, y + g('y') * k - th * 0.8, tw, th, e.text, size=round(size, 1), color=e.get('fill')[1:].upper(),
+                 align={'start': 'l', 'middle': 'c', 'end': 'r'}[anchor], bold='600' in e.get('style', ''))
+            continue
+        else:
+            raise ValueError(f'<{e.tag}> is not supported')
+        style(sh, e)
+    return grp
 
 
 TOTAL = 15
@@ -632,13 +734,15 @@ lim = [('Secondaries fitted', 'The 84% share is fitted to Curiosity, not transpo
        ('Linear, no threshold', 'Risk is proportional to dose all the way down. Debated below about 0.5 Gy.'),
        ('Heavy-ion RBE unknown', 'No measured heavy-ion RBE for blood vessels, and no human coefficient for the brain.'),
        ('Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.')]
-cw, chh = (W - 2 * M - 3 * 0.25) / 4, 2.2
-for i, (t, b) in enumerate(lim):
-    x, y = M + (i % 4) * (cw + 0.25), 1.95 + (i // 4) * (chh + 0.3)
+cw, chh = (W - 2 * M - 2 * 0.2) / 3, 2.56
+ph = cw * 118 / 294
+for i, ((t, b), (alt, svg)) in enumerate(zip(lim, limit_figures(N['mix'][0][1] / N['E']))):
+    x, y = M + (i % 3) * (cw + 0.2), 1.6 + (i // 3) * (chh + 0.16)
     panel(s, x, y, cw, chh)
-    dot(s, x + 0.36, y + 0.42, 0.12, AMBER if i < 5 else RED)
-    text(s, x + 0.56, y + 0.3, cw - 0.7, 0.5, t, size=13, bold=True, line=1.05)
-    text(s, x + 0.28, y + 0.95, cw - 0.56, 1.15, b, size=12, color=INK2, line=1.15)
+    svg_picture(s, x, y, cw, alt, svg)
+    dot(s, x + 0.31, y + ph + 0.22, 0.12, AMBER if i < 5 else RED)
+    text(s, x + 0.5, y + ph + 0.11, cw - 0.7, 0.24, t, size=13, bold=True, line=1.0)
+    text(s, x + 0.24, y + ph + 0.39, cw - 0.48, 0.58, b, size=11, color=INK2, line=1.0)
 
 # ---------- 15 · sources ----------
 s = new_slide('14 · Sources', 'Sources',
