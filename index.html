@@ -2356,14 +2356,35 @@ select option{background:#232324}
       <div class="colx">${HAB.map((h) => `<span>${h}${h === P.habThickness ? ' (now)' : ''}${h >= 100 ? ` · ${(h / 150).toFixed(1).replace(/\.0$/, '')} m` : ''}</span>`).join('')}</div><div class="cap">Regolith over the habitat, g/cm² · depth. Effective dose on the surface, mSv, ${m.stay}-day stay${deck.sweep && deck.sweep.length < HAB.length ? ' · re-flying…' : ''}</div></div>
       <div class="stack">${stat('m', `${P.atmColumn} vs 1,030`, 'g/cm² of air overhead on Mars vs Earth; no global magnetic field')}${stat('m', s10 && s300 ? `${f0(s10.mission)} → ${f0(s300.mission)}` : dash, 'mSv for the whole mission, 10 → 300 g/cm² (2 m) of regolith', C.green)}${stat('m', s10 && s300 ? '−' + pc(1 - s300.surface / Math.max(1e-9, s10.surface)) : dash, 'surface dose; this cover does nothing for the cruises')}</div></div>`);
 
-    // 14 limits
-    add('13 · Limits', 'What this model cannot tell you', `<div class="slB c4" style="gap:1.4em;margin-top:2em">${[
+    // 14 limits: one small drawing per card, 260 × 76 units (the same drawings, as shapes, are in deck.py)
+    const fig = (label, inner) => `<svg viewBox="0 0 260 76" role="img" aria-label="${label}" style="display:block;width:100%;margin-bottom:1.3em" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    const ft = (x, y, t, col, anchor) => `<text x="${x}" y="${y}" font-size="11" fill="${col || '#a6a6a6'}" text-anchor="${anchor || 'middle'}">${t}</text>`;
+    const fl = (d, col, w, dash) => `<path d="${d}" stroke="${col}" stroke-width="${w || 1.2}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+    const arrow = (x1, y1, x2, y2, col) => { const t = Math.atan2(y2 - y1, x2 - x1), h = (d) => `${(x2 - 5 * Math.cos(t + d)).toFixed(1)} ${(y2 - 5 * Math.sin(t + d)).toFixed(1)}`; return fl(`M${x1} ${y1}L${x2} ${y2}M${h(0.5)}L${x2} ${y2}L${h(-0.5)}`, col); };
+    const G1 = '#d9d9d9', G2 = '#8a8a8a', G3 = '#5c5c5d', secShare = mix[0][1] / E, secW = 260 * secShare;
+    const limFig = [
+      // the fitted share of the dose is only an outline, the calculated share is solid
+      fig(`Bar of the total dose: ${pc(secShare)} is fitted, the rest is calculated`, `<rect x=".8" y="26" width="${(secW - 1.6).toFixed(1)}" height="24" fill="${C.amber}" fill-opacity=".14" stroke="${C.amber}" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="${(secW + 1.5).toFixed(1)}" y="25.4" width="${Math.max(0, 258.5 - secW).toFixed(1)}" height="25.2" fill="${G1}"/>${ft(0, 16, `${pc(secShare)} fitted`, C.amber, 'start')}${ft(260, 16, 'calculated', G1, 'end')}${ft(0, 68, 'share of the total dose', G2, 'start')}`),
+      // left: one slab, one direction, one depth. right: a body hit from every side
+      fig('In the model, rays cross a flat slab from one side; a real body is hit from every side', `<rect x="44" y="4" width="42" height="50" fill="#fff" fill-opacity=".07" stroke="${G2}" stroke-width="1.2"/>${[16, 29, 42].map((y) => arrow(12, y, 38, y, G1)).join('')}${fl('M44 29H65', G2, 1, '2 3')}<circle cx="69" cy="29" r="4.5" fill="${C.amber}"/>${ft(56, 71, 'model')}
+        <ellipse cx="192" cy="29" rx="29" ry="17" fill="#fff" fill-opacity=".07" stroke="${G2}" stroke-width="1.2"/><circle cx="181" cy="25" r="4.5" fill="${C.amber}"/>${[[136, 29, 158, 29], [248, 29, 226, 29], [150, 3, 167, 13], [234, 3, 217, 13], [150, 55, 167, 45], [234, 55, 217, 45]].map((v) => arrow(...v, G1)).join('')}${ft(192, 71, 'real body')}`),
+      // a published mark is solid, a mark with no source is dashed
+      fig('Dose scale: the first-effect mark is published, the organ-failure mark is illustrative', `${arrow(2, 44, 256, 44, G2)}${fl('M74 24V52', C.amber, 2.4)}${fl('M190 24V52', C.red, 2.4, '3 5')}${ft(74, 14, 'first effect', C.amber)}${ft(190, 14, 'organ failure', C.red)}${ft(74, 68, 'published')}${ft(190, 68, 'no source')}${ft(2, 36, 'dose', G2, 'start')}`),
+      // straight line to zero, dashed where it is debated
+      fig('Risk rises in a straight line with dose; below about 0.5 gray the line is debated', `<rect x="30" y="4" width="76" height="52" fill="${C.amber}" fill-opacity=".1"/>${fl('M30 4V56H254', G2)}${fl('M30 56L106 38', C.amber, 2, '3 5')}${fl('M106 38L245 5', G1, 2)}${ft(68, 16, 'debated', C.amber)}${ft(106, 71, '0.5 Gy')}${ft(254, 71, 'dose', G2, 'end')}${ft(24, 14, 'risk', G2, 'end')}`),
+      // a heavy-ion track through a vessel and through a brain, effect unknown
+      fig('A heavy ion crosses a blood vessel and a brain; the harm to each is unknown', `${fl('M8 18C34 8 60 28 92 18', G2, 1.4)}${fl('M8 42C34 32 60 52 92 42', G2, 1.4)}${[[22, 27], [70, 34], [84, 27]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" stroke="${G3}" stroke-width="1.2"/>`).join('')}${arrow(32, 56, 62, 2, C.fe)}${ft(50, 71, 'blood vessel')}<text x="112" y="37" font-size="22" fill="${C.amber}" text-anchor="middle">?</text>
+        ${fl('M158 40C148 38 147 27 155 24C154 14 166 9 173 13C179 5 193 6 197 12C207 9 216 17 213 25C221 30 218 41 208 41C204 48 194 48 190 43C182 48 164 48 158 40Z', G2, 1.4)}${fl('M173 13C171 19 175 22 180 21M197 12C194 18 197 23 203 23M155 24C160 25 163 29 161 33M190 43C187 38 190 33 196 33M176 35C180 31 185 30 187 26', G3)}${arrow(168, 56, 198, 2, C.fe)}${ft(183, 71, 'brain')}<text x="238" y="37" font-size="22" fill="${C.amber}" text-anchor="middle">?</text>`),
+      // odds are not a doctor's sign-off
+      fig('A curve of odds is not the same as a medical sign-off', `${fl('M10 54H100', G2)}<path d="M10 53C36 53 38 8 55 8C72 8 74 53 100 53Z" fill="#fff" fill-opacity=".09" stroke="${G1}" stroke-width="1.6"/>${ft(55, 71, 'odds')}${fl('M121 25H141M121 35H141M137 17L125 43', C.red, 2)}
+        <rect x="184" y="7" width="38" height="47" stroke="${G2}" stroke-width="1.4"/><rect x="195" y="3" width="16" height="8" fill="#1b1b1c" stroke="${G2}" stroke-width="1.4"/>${fl('M203 17V31M196 24H210', G1, 3)}${fl('M192 39H214M192 46H206', G3, 1.4)}${ft(203, 71, 'medical clearance')}`)];
+    add('13 · Limits', 'What this model cannot tell you', `<div class="slB c3" style="gap:1.4em;margin-top:1.8em">${[
       ['Secondaries fitted', `The ${pc(mix[0][1] / E)} share is fitted to Curiosity, not transported. Full codes give heavy ions more.`],
       ['One-dimensional', 'Organs sit at one depth in a slab; real bodies are shielded differently from every side.'],
       ['Thresholds', 'First-effect thresholds are ICRP 118 values and limits are NASA-STD-3001. Organ failure doses are illustrative settings with no source.'],
       ['Linear, no threshold', 'Risk is proportional to dose all the way down. Debated below about 0.5 Gy.'],
       ['Heavy-ion RBE unknown', 'No measured heavy-ion RBE for blood vessels, and no human coefficient for the brain.'],
-      ['Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.']].map(([t, b], k) => pan(`<div style="font-size:1.4em;font-weight:600;margin-bottom:.7em"><i class="dt" style="background:${k < 5 ? C.amber : C.red}"></i>${t}</div><p class="tx" style="font-size:1.25em">${b}</p>`, 'min-height:14em;padding:1.6em 1.7em')).join('')}</div>`);
+      ['Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.']].map(([t, b], k) => pan(`${limFig[k]}<div style="font-size:1.4em;font-weight:600;margin-bottom:.5em"><i class="dt" style="background:${k < 5 ? C.amber : C.red}"></i>${t}</div><p class="tx" style="font-size:1.25em">${b}</p>`, 'padding:1.5em 1.7em')).join('')}</div>`);
 
     // 15 sources
     add('14 · Sources', 'Sources', `<div class="slB c2e" style="gap:0 3em;margin-top:1.4em">${[
