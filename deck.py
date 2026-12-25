@@ -401,12 +401,12 @@ s = new_slide('02 · The radiation', 'Every nucleus from hydrogen to nickel',
               'Cosmic rays are mostly protons and helium, but every element up to nickel is there, and the model carries all 28 one by one '
               'with Mewaldt’s measured abundances. Iron is the one that matters for the hypothesis: rare, but each track ionises 676 times more '
               'densely than a proton. Solar storms add protons and 20 heavier ions at the average composition of large events.')
-buf, ar = shot('ions', (25, 305, 885, 840))
+buf, ar = shot('ions', (25, 287, 885, 822))
 pw = 7.2
 picture(s, buf, M, 1.95, pw, pw / ar, 'Particles view: a periodic table from hydrogen to nickel coloured by biological dose, with iron selected, and a bar showing which particles deliver the dose.')
 text(s, M, 1.95 + pw / ar + 0.12, pw, 0.25, 'Particles view: periodic table, biological dose per element', size=10, color=DIM)
 rows = [('28', 'elements carried one by one, with measured abundances (Mewaldt 1988)', INK),
-        (f'1 in {round(1 / N["feShare"] / 1000):,}K', 'particles reaching the body is iron, forged in supernovae', FE),
+        (f'1 in {round(1 / N["feShare"] / 1000):,}K', 'particles reaching bone marrow is iron, forged in supernovae', FE),
         ('676×', 'denser ionisation than a proton at the same speed (26²)', FE),
         ('+20 ions', 'protons plus helium to nickel in solar storms (JPL statistics)', INK)]
 for i, (b, l, c) in enumerate(rows):
@@ -455,7 +455,7 @@ for i, (a, b, c, d, col) in enumerate(rowsv):
 buf, ar = shot('paper', (145, 135, 1095, 700))
 ph_ = 2.95
 picture(s, buf, 8.0, ty, ph_ * ar, ph_, 'Paper view: a research-paper write-up with the abstract and a table of what is calculated, fitted and assumed.')
-text(s, 8.0, ty + ph_ + 0.1, 4.8, 0.25, 'Paper view: 30 equations, each solved live', size=10, color=DIM)
+text(s, 8.0, ty + ph_ + 0.1, 4.8, 0.25, 'Paper view: 26 equations, each solved live', size=10, color=DIM)
 
 # ---------- 5 · the mission ----------
 s = new_slide('04 · The mission', f'{N["nDays"]} days, most of them on Mars',
@@ -585,7 +585,7 @@ text(s, px + 0.35, 5.35, W - M - px - 0.7, 1.2, 'Tracks are so rare that damage 
 s = new_slide('08 · Organs', 'No organ comes close to failure',
               f'Grey bars show how close each organ came to its failure dose: the worst is the eye lens at {pc(WORST["fail"], 0)}. Amber bars show the first-effect '
               f'threshold, where clinical effects become possible years later. The lens ({pc(ORG["lens"]["onset"], 0)}) and the heart ({pc(ORG["heart"]["onset"], 0)}) '
-              'come close to that line. Those are cataracts and faster-hardening arteries, not organ failure.')
+              'come close to that line. That line means raised odds of cataract and of faster-hardening arteries, not organ failure.')
 order = ['lens', 'heart', 'brain', 'marrow', 'kidneys', 'liver', 'skin']
 cd = CategoryChartData()
 cd.categories = [ORG[k]['label'] for k in order]
@@ -617,7 +617,7 @@ text(s, 9.6, 5.25, 3.1, 1.2, 'lens (cataract) and heart (raised disease risk): e
 lot = L['lot']
 s = new_slide('09 · After return', 'Life expectancy is a lottery',
               f'Re-flying the mission {L["runs"]} times and following the crew for the rest of their lives gives an average loss of about {L["months"]:.0f} months each. '
-              f'But nobody loses the average: {pc(lot["none"], 0)} lose nothing, {pc(lot["cancer"])} die of a radiation cancer and lose about {L["yllC"]} years, '
+              f'But nobody loses the average: {pc(lot["none"], 0)} have no radiation death in this model, {pc(lot["cancer"])} die of a radiation cancer and lose about {L["yllC"]} years, '
               f'and {pc(lot["circ"])} die of heart disease or stroke and lose about {L["yllCirc"]}. These are risks that show up 10 to 30 years after landing.')
 gx, gy, gs = M + 0.45, 2.15, 0.40
 nc, ncirc = round(lot['cancer'] * 100), round(lot['circ'] * 100)
@@ -633,7 +633,7 @@ text(s, M + 0.45, 6.3, 4.4, 0.25, 'If 100 people flew this mission', size=10, co
 text(s, 6.0, 1.95, 6.7, 0.3, 'EXPECTED LIFE LOST PER CREW MEMBER', size=9.5, font=HEAD, color=MUTE, spc=1.8)
 text(s, 6.0, 2.3, 6.7, 1.1, [[(f'≈ {L["months"]:.0f} months', {'size': 54, 'font': MONO})]])
 text(s, 6.0, 3.35, 6.7, 0.3, f'{L["yll"]:.2f} years of about {L["left"]} left at 45', size=13, color=INK2)
-lrows = [('FFFFFF', 0.4, pc(lot['none'], 0), 'lose nothing to radiation'),
+lrows = [('FFFFFF', 0.4, pc(lot['none'], 0), 'have no radiation death in this model'),
          (RED, 1, pc(lot['cancer']), f'die of a radiation-induced cancer: ≈ {L["yllC"]} years lost'),
          (AMBER, 1, pc(lot['circ']), f'die of heart disease or stroke: ≈ {L["yllCirc"]} years lost')]
 for i, (c, a, v, t) in enumerate(lrows):
@@ -669,18 +669,18 @@ for i, (lab, k, mine) in enumerate([('Cancer', 'cancer', L['c']), ('Circulatory'
     text(s, tx + 0.3 + sum(cols[:3]), y, cols[3], 0.4, f'{100 * mine:.2f}', size=13, font=MONO, color=AMBER)
 text(s, tx, ty + 2.62, tw_, 0.3, 'NASA: Cucinotta et al. 2013, 940-day Mars mission, 45-year-old never-smokers', size=10, color=DIM)
 buf, ar = shot('late2', (427, 150, 1202, 290))
-picture(s, buf, tx, 5.05, tw_, tw_ / ar, 'Long-term view: heart attack card, relative risk ×1.048, and stroke card, relative risk ×1.100, each with its formula solved.')
+picture(s, buf, tx, 5.05, tw_, tw_ / ar, f'Long-term view: heart attack card, relative risk ×{L["ihd"]:.3f}, and stroke card, relative risk ×{L["stroke"]:.3f}, each with its formula solved.')
 text(s, tx, 5.05 + tw_ / ar + 0.1, tw_, 0.25, 'Long-term view: each risk with its formula solved', size=10, color=DIM)
 
 # ---------- 12 · eyes and brain ----------
-s = new_slide('11 · Eyes & brain', 'Cataracts likely. The brain: unknown.',
-              f'The eye lens never repairs, so the whole mission counts: it ends at {pc(ORG["lens"]["onset"], 0)} of the 0.5 gray cataract threshold and crosses it in about a third of missions. '
-              'A cataract would appear years later and is fixed by a routine operation. For the brain there is no human risk coefficient; rodents given comparable '
+s = new_slide('11 · Eyes & brain', 'Eyes close to the cataract threshold. The brain: unknown.',
+              f'The eye lens never repairs, so the whole mission counts: it ends at {pc(ORG["lens"]["onset"], 0)} of the 0.5 gray cataract threshold and crosses it in {pc(L["pCat"], 0)} of missions. '
+              'Passing the threshold is not a diagnosis: ICRP sets it at the dose where about 1 person in 100 is affected. A cataract that does form comes years later and is fixed by a routine operation. For the brain there is no human risk coefficient; rodents given comparable '
               'heavy-ion doses show lasting reductions in neuron branching and synapse number and do worse on memory tests (NASA CNS evidence report 2016; Parihar 2015), so the deck reports the dose and the hits and does not put a number on the harm.')
 hw = (W - 2 * M - 0.3) / 2
 for k, (title, col, big, bl, rows_) in enumerate([
         ('EYES · CATARACT', AMBER, pc(ORG['lens']['onset'], 0), 'of the 0.5 Gy cataract threshold (ICRP 118)',
-         [(f'1 in {round(1 / L["pCat"])}', 'missions push the lens past it'), ('treatable', 'years later; a routine operation, not blindness')]),
+         [(pc(L['pCat'], 0), 'of missions push the lens past it'), ('not a diagnosis', 'at the threshold about 1 person in 100 is affected; a cataract comes years later and is treatable')]),
         ('BRAIN · NOT QUANTIFIED', INK2, f'{L["brain"]:.2f} Gy-Eq', 'brain dose over the whole mission',
          [(pc(N['feHitFrac'], 2), f'of nuclei crossed by iron; {pc(N["hzeHitFrac"], 0)} by any Li–Ni nucleus'), ('no human data', 'rodents show synapse loss and memory deficits')])]):
     x = M + k * (hw + 0.3)
@@ -724,11 +724,11 @@ for i, (b, l, c) in enumerate([('21 vs 1,030', 'g/cm² of air overhead on Mars v
 
 # ---------- 14 · limits ----------
 s = new_slide('13 · Limits', 'What this model cannot tell you',
-              'Six things to keep in mind. The 84% secondary share is fitted, not transported, so the split between primaries and secondaries is the weakest number. '
+              f'Six things to keep in mind. The {pc(N["mix"][0][1] / N["E"], 0)} secondary share is fitted, not transported, so the split between primaries and secondaries is the weakest number. '
               'Geometry is one-dimensional, the thresholds are conventional ones, risk is assumed linear with no threshold, and nobody has measured how heavy ions '
               'harm blood vessels or the human brain. '
               'This is a physics argument, not medical clearance.')
-lim = [('Secondaries fitted', 'The 84% share is fitted to Curiosity, not transported. Full codes give heavy ions more.'),
+lim = [('Secondaries fitted', f'The {pc(N["mix"][0][1] / N["E"], 0)} share is fitted to Curiosity, not transported. Full codes give heavy ions more.'),
        ('One-dimensional', 'Organs sit at one depth in a slab; real bodies are shielded differently from every side.'),
        ('Thresholds', 'First-effect thresholds are ICRP 118 values; limits are NASA-STD-3001. Organ failure doses are illustrative, with no source.'),
        ('Linear, no threshold', 'Risk is proportional to dose all the way down. Debated below about 0.5 Gy.'),

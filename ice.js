@@ -23,7 +23,7 @@
 //     mission is flown with simulate() (seed of the default run) and monteCarlo() (common random numbers).
 //     A second environment with the surface tables zeroed gives the cruise-only dose.
 // yagni: the 20 g/cm2 hull is taken at normal incidence for every ray, exactly as the model's baseline does,
-//   so "no ice" reproduces the default 739 mSv run. A real hull is thicker at slant; upgrade path: put the hull in
+//   so "no ice" reproduces the default 734 mSv run. A real hull is thicker at slant; upgrade path: put the hull in
 //   the ray trace as an inner shell like the ice.
 // yagni: one crew position (module centre), empty module (no racks, tanks, other crew). Off-centre positions see
 //   the nearest open face at a larger solid angle; upgrade path: average over a grid of crew positions.
@@ -64,7 +64,7 @@ const t0 = Date.now();
 const cal = !!p.secondaries, ions = p.sepIons;
 const PHIS = S.PHI_GRID.includes(400) ? S.PHI_GRID.slice() : S.PHI_GRID.concat([400]);
 const gcrTab = {}; for (const phi of PHIS) gcrTab[phi] = iceTables(() => P.gcrSpectrum(phi), [HULL], cal)[0];
-const R0S = [40, 60, 80, 110, 150, 210]; // must match sim-core's R0_GRID (checked below against the env shape)
+const R0S = S.R0_GRID;
 const sepTab = R0S.map((r0) => iceTables(() => P.sepSpectrum(r0, ions), [HULL, SHELTER], false));
 console.log(`transport tables: ${LGRID.length} ice depths x (${PHIS.length} GCR + ${R0S.length} storm spectra) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 
@@ -122,14 +122,14 @@ function rates(orgs) {
 
 // ---------- 3. missions ----------
 const base = S.buildEnvironment(p);
-check('storm table grid matches the model environment', base.sepTransit.length === R0S.length && base.gcrTransit.length === S.PHI_GRID.length);
+check('storm table grid matches the model environment', base.sepTransit.length === P.refineStorms(sepTab.map((t) => t[0][0])).length && base.gcrTransit.length === P.refineSun(S.PHI_GRID.map((phi) => gcrTab[phi][0])).length);
 const zeroLike = (grid) => grid.map((orgs) => orgs.map(() => new Float64Array(KT)));
 function envFor(W, transitOnly) {
   const ws = W.w;
   const e = Object.assign({}, base, {
-    gcrTransit: S.PHI_GRID.map((phi) => average(gcrTab[phi], ws)),
-    sepTransit: sepTab.map((t) => average(t[0], ws)),
-    sepShelter: sepTab.map((t) => average(t[1], ws)),
+    gcrTransit: P.refineSun(S.PHI_GRID.map((phi) => average(gcrTab[phi], ws))),
+    sepTransit: P.refineStorms(sepTab.map((t) => average(t[0], ws))),
+    sepShelter: P.refineStorms(sepTab.map((t) => average(t[1], ws))),
   });
   if (transitOnly) { e.gcrSurface = zeroLike(base.gcrSurface); e.sepSurface = zeroLike(base.sepSurface); }
   return e;
