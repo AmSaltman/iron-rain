@@ -197,7 +197,22 @@ button.row:focus-visible{outline:1px solid var(--gold);outline-offset:1px}
 .sheet h2{font:200 clamp(30px,2.7vw,46px)/1.08 var(--font);margin:12px 0 10px;letter-spacing:0;text-wrap:balance}
 .sheet h2 em{font-style:normal;color:var(--ink-2)}
 .lede{color:var(--ink-2);font-size:15px;line-height:1.55;max-width:80ch;margin:0}
-.ionBar{display:flex;gap:12px 30px;flex-wrap:wrap;align-items:center;margin:18px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+.ionBar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+.flt{position:relative;min-width:0}
+.fltBtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;height:40px;padding:0 14px;border:1px solid var(--line-2);white-space:nowrap;transition:border-color .15s}
+.fltBtn b{font:400 14px var(--font)}
+.fltBtn::after{content:"";flex:none;width:6px;height:6px;margin:-4px 2px 0 auto;border:solid var(--ink-2);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.fltBtn:hover{border-color:var(--ink-2)}
+.fltBtn[aria-expanded=true]{border-color:var(--gold)}
+.fltBtn[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
+.fltBtn:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.fltBtn:disabled{opacity:.35;cursor:default;border-color:var(--line-2)}
+.fltMenu{position:absolute;z-index:5;top:calc(100% + 4px);left:0;min-width:100%;flex-direction:column;align-items:stretch;gap:0;padding:6px 0;background:#242425;border:1px solid var(--line-2);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.fltMenu[hidden]{display:none}
+.fltMenu button{box-sizing:border-box;font-size:14px;padding:10px 16px 10px 14px;border-bottom:0;border-left:2px solid transparent}
+.fltMenu button:hover{background:rgba(255,255,255,.06)}
+.fltMenu button.on{border-left-color:var(--gold)}
+.fltMenu button:focus-visible{outline-offset:-2px}
 .segw{display:flex;align-items:center;gap:14px;min-width:0;max-width:100%}
 .segw .seg{overflow-x:auto;scrollbar-width:none;max-width:100%}
 .ionBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px}
@@ -563,10 +578,14 @@ select option{background:#232324}
   #daylabel{min-width:0}
   .sheet{padding:20px 14px}
   .claims{grid-template-columns:minmax(0,1fr)}
-  .ionBar .segw{flex-wrap:wrap;min-width:0;max-width:100%}
+  .ionBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fltBtn{height:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:3px 8px}
+  .fltBtn .eyebrow{grid-column:1;font-size:10px}
+  .fltBtn b{grid-column:1;overflow:hidden;text-overflow:ellipsis}
+  .fltBtn::after{grid-column:2;grid-row:1/3;align-self:center}
+  .fltMenu button{padding-top:12px;padding-bottom:12px}
   table.cmp th,table.cmp td{padding:8px 9px}
   table.cmp td:first-child{min-width:132px}
-  .ionBar .seg{flex-wrap:wrap;flex:0 1 auto;max-width:100%;row-gap:4px}
   .cover td:first-child{width:auto}
   .facts,.late .facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
   .facts div:nth-child(odd),.late .facts div:nth-child(odd){border-left:0;padding-left:0}
@@ -682,10 +701,10 @@ select option{background:#232324}
         <h2>Every ion in the rain, <em>hydrogen to nickel</em></h2>
         <p class="lede" id="ionSub"></p>
         <div class="ionBar">
-          <div class="segw"><span class="eyebrow">View</span><div class="seg" id="ionView" role="group" aria-label="View"><button data-v="table" class="on">Table</button><button data-v="rank">Ranking</button><button data-v="spec">Spectrum</button><button data-v="cell">Cell view</button><button data-v="data">Data</button></div></div>
-          <div class="segw"><span class="eyebrow">Measure</span><div class="seg" id="ionMeasure" role="group" aria-label="Measure"><button data-v="eq" class="on">Biological dose</button><button data-v="dose">Absorbed dose</button><button data-v="count">Particles</button><button data-v="hits">Cell hits</button><button data-v="stop">Stopped</button></div></div>
-          <div class="segw"><span class="eyebrow">Source</span><div class="seg" id="ionSrc" role="group" aria-label="Source"><button data-v="all" class="on">All</button><button data-v="gcr">Galaxy</button><button data-v="sep">Solar storms</button></div></div>
-          <div class="segw"><span class="eyebrow">Period</span><div class="seg" id="ionScope" role="group" aria-label="Period"><button data-v="now" class="on">So far</button><button data-v="all">Whole mission</button></div></div>
+          <div class="flt"><button class="fltBtn" type="button" aria-expanded="false" aria-controls="ionView"><span class="eyebrow">View</span><b data-cur="ionView">Table</b></button><div class="seg fltMenu" id="ionView" hidden role="group" aria-label="View"><button data-v="table" class="on">Table</button><button data-v="rank">Ranking</button><button data-v="spec">Spectrum</button><button data-v="cell">Cell view</button><button data-v="data">Data</button></div></div>
+          <div class="flt"><button class="fltBtn" type="button" aria-expanded="false" aria-controls="ionMeasure"><span class="eyebrow">Measure</span><b data-cur="ionMeasure">Biological dose</b></button><div class="seg fltMenu" id="ionMeasure" hidden role="group" aria-label="Measure"><button data-v="eq" class="on">Biological dose</button><button data-v="dose">Absorbed dose</button><button data-v="count">Particles</button><button data-v="hits">Cell hits</button><button data-v="stop">Stopped</button></div></div>
+          <div class="flt"><button class="fltBtn" type="button" aria-expanded="false" aria-controls="ionSrc"><span class="eyebrow">Source</span><b data-cur="ionSrc">All</b></button><div class="seg fltMenu" id="ionSrc" hidden role="group" aria-label="Source"><button data-v="all" class="on">All</button><button data-v="gcr">Galaxy</button><button data-v="sep">Solar storms</button></div></div>
+          <div class="flt"><button class="fltBtn" type="button" aria-expanded="false" aria-controls="ionScope"><span class="eyebrow">Period</span><b data-cur="ionScope">So far</b></button><div class="seg fltMenu" id="ionScope" hidden role="group" aria-label="Period"><button data-v="now" class="on">So far</button><button data-v="all">Whole mission</button></div></div>
         </div>
         <div class="ionBody" id="ionBody">
           <div class="ionStage" id="ionStage">
@@ -862,7 +881,10 @@ select option{background:#232324}
     const el = $(id);
     el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; setSeg(id, b.dataset.v); cb(b.dataset.v); });
   }
-  function setSeg(id, v) { for (const x of $(id).children) { const on = x.dataset.v === String(v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); } }
+  function setSeg(id, v) { for (const x of $(id).children) { const on = x.dataset.v === String(v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); if (on) { const c = document.querySelector(`[data-cur="${id}"]`); if (c) c.textContent = x.textContent; } } }
+  /** Particles filters: each button opens its own list of options, one list open at a time. */
+  const fltOpen = () => document.querySelector('.fltBtn[aria-expanded=true]');
+  function openFilter(btn) { for (const b of document.querySelectorAll('.fltBtn')) { const on = b === btn; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; } }
   let seed = 11; const srnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   // ---------- procedural planets ----------
@@ -2425,12 +2447,23 @@ select option{background:#232324}
   function setIonView(v) {
     ion.view = v; setSeg('ionView', v);
     $('ivTable').hidden = v !== 'table'; $('ivRank').hidden = v !== 'rank'; $('ivSpec').hidden = v !== 'spec'; $('ivCell').hidden = v !== 'cell'; $('ivData').hidden = v !== 'data';
-    for (const b of $('ionMeasure').children) b.disabled = v === 'spec' || v === 'cell' || v === 'data';
+    // only the table and the ranking are drawn from the chosen measure
+    const mb = document.querySelector('[aria-controls=ionMeasure]'); mb.disabled = v !== 'table' && v !== 'rank'; mb.title = mb.disabled ? 'Applies to Table and Ranking' : '';
     $('ionBody').classList.toggle('wide', v === 'data');
     ion.dirty = true; cellReset();
   }
   $('play').onclick = togglePlay;
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.fltBtn'), cur = fltOpen();
+    if (btn) return openFilter(btn === cur ? null : btn);
+    if (!cur) return;
+    const picked = e.target.closest('.fltMenu button');
+    if (picked || !e.target.closest('.fltMenu')) openFilter(null);
+    if (picked) cur.focus();
+  });
+  document.addEventListener('focusin', (e) => { const cur = fltOpen(); if (cur && !cur.parentElement.contains(e.target)) openFilter(null); });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fltOpen()) { const b = fltOpen(); openFilter(null); return b.focus(); }
     if (e.key === 'Escape' && $('drawer').classList.contains('open')) return openDrawer(false);
     // slide keys only while the Slides view is showing, and not while typing in a field
     const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
