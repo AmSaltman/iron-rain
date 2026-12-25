@@ -8,10 +8,11 @@ A rerunnable simulation of a crewed Earth–Mars mission through galactic cosmic
 
 | What | How |
 |---|---|
-| Open the simulator | Open `iron-rain.html` in a browser (single file), or `index.html` (needs `sim-core.js` beside it) |
+| Open the simulator | Open `iron-rain.html` in a browser (single file), or `index.html` (needs `sim-core.js` and `limits/` beside it) |
 | Re-check the model against published data | `node check.js` |
-| Rebuild the single-file version after edits | `node bundle.js` (also inlines `iron-rain-deck.pptx` into the Slides download link, if present) |
+| Rebuild the single-file version after edits | `node bundle.js` (also inlines the `limits/` illustrations, and `iron-rain-deck.pptx` into the Slides download link, if present) |
 | Rebuild the slide deck | `python3 deck.py` → `iron-rain-deck.pptx` (needs python-pptx and Pillow; numbers from `sim-core.js`, screenshots from `deck-shots/`) |
+| Redraw the Limits slide's illustrations | `python3 limits_art.py` → `limits/*.jpg` (needs numpy, scipy and Pillow; only if a picture changes) |
 | Use the model from code | `const S = require('./sim-core.js')`, then `S.buildEnvironment(params)`, `S.simulate(params, env, seed, true)`, `S.monteCarlo(params, env, runs)`, `S.lateEffects(params, env, runs)` (late effects; `S.LATE` holds the risk coefficients) |
 
 The page has six views and a settings drawer:
