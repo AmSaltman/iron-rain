@@ -9,7 +9,6 @@ viewers without them installed get a substitute sans.
 """
 import io
 import json
-import math
 import os
 import re
 import subprocess
@@ -201,80 +200,100 @@ def picture(slide, buf, x, y, w, h, alt):
     return pic
 
 
-class Fig:
-    """Small line drawing on a 260 x 76 unit field, the same units and path strings as the Limits cards in index.html."""
+def limit_figures(share):
+    """The six Limits pictures, [description, SVG content] on a 294 x 118 field, from limitFigures() in index.html."""
+    with open(os.path.join(HERE, 'index.html'), encoding='utf8') as f:
+        js = re.search(r'// limits-figures:start(.*?)// limits-figures:end', f.read(), re.S).group(1)
+    js += f'\nconsole.log(JSON.stringify(limitFigures({json.dumps(share)})));'
+    return json.loads(subprocess.run(['node', '-'], input=js, check=True, capture_output=True, encoding='utf8').stdout)
 
-    def __init__(self, slide, x, y, w):
-        self.s, self.x, self.y, self.k = slide, x, y, w / 260
 
-    def path(self, d, color=None, w=1.2, dash=None, fill=None, fa=1.0):
-        """d: SVG path data, absolute M L H V C Z only; curves are sampled into short segments."""
+def svg_picture(slide, x, y, w, alt, svg):
+    """Redraw simple SVG (path with absolute M L H V C Z, rect, circle, ellipse, text) as one group of native shapes."""
+    k = w / 294
+    grp = slide.shapes.add_group_shape()
+    grp._element.nvGrpSpPr.cNvPr.set('descr', alt)
+    SH = grp.shapes
+
+    def style(sh, e):
+        fill, stroke = e.get('fill', 'none'), e.get('stroke')
+        if fill == 'none':
+            sh.fill.background()
+        else:
+            sh.fill.solid(); sh.fill.fore_color.rgb = rgb(fill[1:].upper())
+            if e.get('fill-opacity'):
+                alpha(sh._element.spPr.find(qn('a:solidFill')), float(e.get('fill-opacity')))
+        if stroke:
+            sh.line.color.rgb = rgb(stroke[1:].upper()); sh.line.width = Pt(float(e.get('stroke-width')) * k * 72)
+            if e.get('stroke-dasharray'):
+                sh.line.dash_style = MSO_LINE_DASH_STYLE.SQUARE_DOT
+            ln = sh._element.spPr.find(qn('a:ln'))
+            if e.get('stroke-linecap') == 'round':
+                ln.set('cap', 'rnd')
+            if e.get('stroke-linejoin') == 'round':
+                etree.SubElement(ln, qn('a:round'))
+        else:
+            sh.line.fill.background()
+        sh.shadow.inherit = False
+        for ref in sh._element.iter(qn('a:effectRef')):   # some viewers still draw the theme shadow inside groups
+            ref.set('idx', '0')
+
+    def at(px, py):
+        return Inches(x + px * k), Inches(y + py * k)
+
+    def path(d):
         subs, cur = [], (0.0, 0.0)
-        for cmd, args in re.findall(r'([MLHVCZ])([^MLHVCZ]*)', d):
+        for cmd, args in re.findall(r'([A-Za-z])([^A-Za-z]*)', d):
             v = [float(n) for n in re.findall(r'-?[\d.]+', args)]
             if cmd == 'Z':
                 subs[-1][1] = True
-            elif cmd == 'H':
-                cur = (v[0], cur[1]); subs[-1][0].append(cur)
-            elif cmd == 'V':
-                cur = (cur[0], v[0]); subs[-1][0].append(cur)
-            elif cmd == 'C':
+            elif cmd in 'HV':
+                cur = (v[0], cur[1]) if cmd == 'H' else (cur[0], v[0])
+                subs[-1][0].append(cur)
+            elif cmd == 'C':   # curves become short straight segments
                 for i in range(0, len(v), 6):
                     p = [cur] + [(v[i + j], v[i + j + 1]) for j in (0, 2, 4)]
-                    for n in range(1, 13):
-                        t = n / 12; b = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)
+                    for n in range(1, 17):
+                        t = n / 16; b = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)
                         subs[-1][0].append(tuple(sum(bi * q[a] for bi, q in zip(b, p)) for a in (0, 1)))
                     cur = p[3]
-            else:
+            elif cmd in 'ML':
                 for i in range(0, len(v), 2):
                     cur = (v[i], v[i + 1])
                     if cmd == 'M' and i == 0:
                         subs.append([[cur], False])
                     else:
                         subs[-1][0].append(cur)
-        emu = [([(Inches(self.x + a * self.k), Inches(self.y + b * self.k)) for a, b in pts], closed) for pts, closed in subs]
-        fb = None
-        for pts, closed in emu:
-            if fb is None:
-                fb = self.s.shapes.build_freeform(*pts[0], scale=1.0)
             else:
-                fb.move_to(*pts[0])
-            fb.add_line_segments(pts[1:], close=closed)
-        return self._style(fb.convert_to_shape(), color, w, dash, fill, fa)
+                raise ValueError(f'path command {cmd} is not supported')
+        fb = SH.build_freeform(*at(*subs[0][0][0]), scale=1.0)
+        for i, (pts, closed) in enumerate(subs):
+            if i:
+                fb.move_to(*at(*pts[0]))
+            fb.add_line_segments([at(*q) for q in pts[1:]], close=closed)
+        return fb.convert_to_shape()
 
-    def _style(self, sh, color, w, dash, fill, fa):
-        if fill:
-            sh.fill.solid(); sh.fill.fore_color.rgb = rgb(fill)
-            if fa < 1:
-                alpha(sh._element.spPr.find(qn('a:solidFill')), fa)
+    for e in etree.fromstring(f'<svg>{svg}</svg>'):
+        g = lambda name: float(e.get(name, 0))
+        if e.tag == 'path':
+            sh = path(e.get('d'))
+        elif e.tag == 'rect':
+            r = g('rx')
+            sh = SH.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE if r else MSO_SHAPE.RECTANGLE, *at(g('x'), g('y')), Inches(g('width') * k), Inches(g('height') * k))
+            if r:
+                sh.adjustments[0] = min(0.5, r / min(g('width'), g('height')))
+        elif e.tag in ('circle', 'ellipse'):
+            rx, ry = (g('r'), g('r')) if e.tag == 'circle' else (g('rx'), g('ry'))
+            sh = SH.add_shape(MSO_SHAPE.OVAL, *at(g('cx') - rx, g('cy') - ry), Inches(2 * rx * k), Inches(2 * ry * k))
+        elif e.tag == 'text':
+            size = g('font-size') * k * 72 * 0.95; tw, th = 2.4, size / 72 * 1.2
+            text(grp, x + g('x') * k - tw / 2, y + g('y') * k - th * 0.8, tw, th, e.text, size=round(size, 1),
+                 color=e.get('fill')[1:].upper(), align='c', bold='600' in e.get('style', ''))
+            continue
         else:
-            sh.fill.background()
-        if color:
-            sh.line.color.rgb = rgb(color); sh.line.width = Pt(w * self.k * 72)
-            if dash:
-                sh.line.dash_style = dash
-        else:
-            sh.line.fill.background()
-        sh.shadow.inherit = False
-        return sh
-
-    def shape(self, x, y, w, h, color=None, lw=1.2, dash=None, fill=None, fa=1.0, kind=MSO_SHAPE.RECTANGLE):
-        sh = self.s.shapes.add_shape(kind, *(Inches(v) for v in (self.x + x * self.k, self.y + y * self.k, w * self.k, h * self.k)))
-        return self._style(sh, color, lw, dash, fill, fa)
-
-    def oval(self, cx, cy, rx, ry, **kw):
-        return self.shape(cx - rx, cy - ry, 2 * rx, 2 * ry, kind=MSO_SHAPE.OVAL, **kw)
-
-    def arrow(self, x1, y1, x2, y2, color):
-        t = math.atan2(y2 - y1, x2 - x1)
-        a, b = ((x2 - 5 * math.cos(t + d), y2 - 5 * math.sin(t + d)) for d in (0.5, -0.5))
-        self.path(f'M{x1} {y1}L{x2} {y2}M{a[0]:.2f} {a[1]:.2f}L{x2} {y2}L{b[0]:.2f} {b[1]:.2f}', color)
-
-    def label(self, x, y, t, color=INK2, align='c', size=10):
-        """x, y: anchor and baseline, like SVG text."""
-        w, h = 1.6, size / 72 * 1.2
-        left = self.x + x * self.k - {'l': 0, 'c': w / 2, 'r': w}[align]
-        text(self.s, left, self.y + y * self.k - h * 0.82, w, h, t, size=size, color=color, align=align)
+            raise ValueError(f'<{e.tag}> is not supported')
+        style(sh, e)
+    return grp
 
 
 TOTAL = 15
@@ -710,65 +729,15 @@ lim = [('Secondaries fitted', 'The 84% share is fitted to Curiosity, not transpo
        ('Linear, no threshold', 'Risk is proportional to dose all the way down. Debated below about 0.5 Gy.'),
        ('Heavy-ion RBE unknown', 'No measured heavy-ion RBE for blood vessels, and no human coefficient for the brain.'),
        ('Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.')]
-DASH, DOTS = MSO_LINE_DASH_STYLE.DASH, MSO_LINE_DASH_STYLE.SQUARE_DOT
-G1, G2, G3 = 'D9D9D9', '8A8A8A', '5C5C5D'
-
-
-def fig_fitted(f):
-    share = N['mix'][0][1] / N['E']; w = 260 * share
-    f.shape(0.8, 26, w - 1.6, 24, color=AMBER, dash=DASH, fill=AMBER, fa=0.14)
-    f.shape(w + 1.5, 25.4, 258.5 - w, 25.2, fill=G1)
-    f.label(0, 16, f'{pc(share, 0)} fitted', AMBER, 'l'); f.label(260, 16, 'calculated', G1, 'r'); f.label(0, 68, 'share of the total dose', G2, 'l')
-
-
-def fig_slab(f):
-    f.shape(44, 4, 42, 50, color=G2, fill='FFFFFF', fa=0.07)
-    for y in (16, 29, 42):
-        f.arrow(12, y, 38, y, G1)
-    f.path('M44 29H65', G2, 1, DOTS); f.oval(69, 29, 4.5, 4.5, fill=AMBER); f.label(56, 71, 'model')
-    f.oval(192, 29, 29, 17, color=G2, fill='FFFFFF', fa=0.07); f.oval(181, 25, 4.5, 4.5, fill=AMBER)
-    for v in ((136, 29, 158, 29), (248, 29, 226, 29), (150, 3, 167, 13), (234, 3, 217, 13), (150, 55, 167, 45), (234, 55, 217, 45)):
-        f.arrow(*v, G1)
-    f.label(192, 71, 'real body')
-
-
-def fig_thresholds(f):
-    f.arrow(2, 44, 256, 44, G2); f.label(2, 36, 'dose', G2, 'l')
-    f.path('M74 24V52', AMBER, 2.4); f.label(74, 14, 'first effect', AMBER); f.label(74, 68, 'published')
-    f.path('M190 24V52', RED, 2.4, DOTS); f.label(190, 14, 'organ failure', RED); f.label(190, 68, 'no source')
-
-
-def fig_linear(f):
-    f.shape(30, 4, 76, 52, fill=AMBER, fa=0.1)
-    f.path('M30 4V56H254', G2); f.path('M30 56L106 38', AMBER, 2, DOTS); f.path('M106 38L245 5', G1, 2)
-    f.label(68, 16, 'debated', AMBER); f.label(106, 71, '0.5 Gy'); f.label(254, 71, 'dose', G2, 'r'); f.label(24, 14, 'risk', G2, 'r')
-
-
-def fig_heavy(f):
-    f.path('M8 18C34 8 60 28 92 18', G2, 1.4); f.path('M8 42C34 32 60 52 92 42', G2, 1.4)
-    for x, y in ((22, 27), (70, 34), (84, 27)):
-        f.oval(x, y, 5, 3, color=G3)
-    f.arrow(32, 56, 62, 2, FE); f.label(50, 71, 'blood vessel'); f.label(112, 37, '?', AMBER, size=20)
-    f.path('M158 40C148 38 147 27 155 24C154 14 166 9 173 13C179 5 193 6 197 12C207 9 216 17 213 25C221 30 218 41 208 41C204 48 194 48 190 43C182 48 164 48 158 40Z', G2, 1.4)
-    f.path('M173 13C171 19 175 22 180 21M197 12C194 18 197 23 203 23M155 24C160 25 163 29 161 33M190 43C187 38 190 33 196 33M176 35C180 31 185 30 187 26', G3)
-    f.arrow(168, 56, 198, 2, FE); f.label(183, 71, 'brain'); f.label(238, 37, '?', AMBER, size=20)
-
-
-def fig_clearance(f):
-    f.path('M10 54H100', G2); f.path('M10 53C36 53 38 8 55 8C72 8 74 53 100 53Z', G1, 1.6, fill='FFFFFF', fa=0.09); f.label(55, 71, 'odds')
-    f.path('M121 25H141M121 35H141M137 17L125 43', RED, 2)
-    f.shape(184, 7, 38, 47, color=G2, lw=1.4); f.shape(195, 3, 16, 8, color=G2, lw=1.4, fill=BG)
-    f.path('M203 17V31M196 24H210', G1, 3); f.path('M192 39H214M192 46H206', G3, 1.4); f.label(203, 71, 'medical clearance')
-
-
-cw, chh = (W - 2 * M - 2 * 0.2) / 3, 2.45
-for i, ((t, b), draw) in enumerate(zip(lim, (fig_fitted, fig_slab, fig_thresholds, fig_linear, fig_heavy, fig_clearance))):
-    x, y = M + (i % 3) * (cw + 0.2), 1.75 + (i // 3) * (chh + 0.2)
+cw, chh = (W - 2 * M - 2 * 0.2) / 3, 2.56
+ph = cw * 118 / 294
+for i, ((t, b), (alt, svg)) in enumerate(zip(lim, limit_figures(pc(N['mix'][0][1] / N['E'], 0)))):
+    x, y = M + (i % 3) * (cw + 0.2), 1.6 + (i // 3) * (chh + 0.16)
     panel(s, x, y, cw, chh)
-    draw(Fig(s, x + 0.24, y + 0.18, cw - 0.48))
-    dot(s, x + 0.31, y + 1.44, 0.12, AMBER if i < 5 else RED)
-    text(s, x + 0.5, y + 1.32, cw - 0.7, 0.26, t, size=13, bold=True, line=1.05)
-    text(s, x + 0.24, y + 1.66, cw - 0.48, 0.7, b, size=12, color=INK2, line=1.1)
+    svg_picture(s, x, y, cw, alt, svg)
+    dot(s, x + 0.31, y + ph + 0.22, 0.12, AMBER if i < 5 else RED)
+    text(s, x + 0.5, y + ph + 0.11, cw - 0.7, 0.24, t, size=13, bold=True, line=1.0)
+    text(s, x + 0.24, y + ph + 0.39, cw - 0.48, 0.58, b, size=11, color=INK2, line=1.0)
 
 # ---------- 15 · sources ----------
 s = new_slide('14 · Sources', 'Sources',
