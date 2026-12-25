@@ -440,7 +440,7 @@ hdr = ['Check', 'Measured', 'Model', 'Fitted?']
 cols = [3.0, 1.35, 1.35, 0.9]
 rowsv = [('Curiosity cruise, mGy/d · mSv/d', '0.48 · 1.84', '0.48 · 1.84', 'yes', MUTE),
          ('Curiosity Mars surface, mGy/d · mSv/d', '0.21 · 0.64', '0.22 · 0.70', 'no', GREEN),
-         ('Iron hits per nucleus per year', '0.0099', '0.0096', 'scale', MUTE),
+         ('Iron hits per nucleus per year', '0.0099', '0.0097', 'scale', MUTE),
          ('Proton range in water, 100 MeV', '7.72 g/cm²', '7.72 g/cm²', 'no', GREEN)]
 x0 = tx + 0.25
 for j, hname in enumerate(hdr):
@@ -456,6 +456,8 @@ buf, ar = shot('paper', (145, 135, 1095, 700))
 ph_ = 2.95
 picture(s, buf, 8.0, ty, ph_ * ar, ph_, 'Paper view: a research-paper write-up with the abstract and a table of what is calculated, fitted and assumed.')
 text(s, 8.0, ty + ph_ + 0.1, 4.8, 0.25, 'Paper view: 26 equations, each solved live', size=10, color=DIM)
+text(s, tx, ty + ph_ + 0.1, tw_, 0.4, 'Mathematics and paper reviewed by four AI models, not by human peers: Claude Opus 5.6 (Anthropic) on extra-high; '
+     'Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google) on high settings', size=9, color=MUTE, line=1.1)
 
 # ---------- 5 · the mission ----------
 s = new_slide('04 · The mission', f'{N["nDays"]} days, most of them on Mars',
