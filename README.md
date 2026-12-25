@@ -36,26 +36,26 @@ Launch 2033-04-13, 180 days out, 600 on Mars, 180 back, 20 g/cm² aluminum hull,
 |---|---|
 | Death from acute radiation sickness | 1 crew member in 20,000 (an extreme storm with the shelter only 90% used) |
 | Organ failure (heart, liver, kidneys, marrow, skin, brain) | None. Closest organ reaches 10% of its failure dose |
-| Eyes | Lens ends at 98% of the cataract threshold; crosses it in 32% of missions. Cataract, not blindness |
-| Heart | Ends at 92% of the first-effect threshold; crosses it in 11% of missions |
-| Cancer | 740 mSv, about +3.7% lifetime risk of fatal cancer (plausible range 1.2–11%). Over NASA's 600 mSv career limit |
-| Iron hits | 0.19% of brain-cell nuclei crossed by an iron nucleus over the whole mission; a given nucleus waits about 1,400 years between iron hits. 9.5 million iron nuclei pass through each body |
+| Eyes | Lens ends at 97% of the cataract threshold; crosses it in 29% of missions. The threshold is the dose where about 1% of people are affected, so crossing it is not a diagnosis. Cataract, not blindness |
+| Heart | Ends at 91% of the first-effect threshold; crosses it in 10% of missions |
+| Cancer | 734 mSv, about +3.7% lifetime risk of fatal cancer (plausible range 1.2–11%). Over NASA's 600 mSv career limit |
+| Iron hits | 0.19% of brain-cell nuclei crossed by an iron nucleus over the whole mission; a given nucleus waits about 1,400 years between iron hits. 9.6 million iron nuclei pass through each body |
 
 So the claim "no acute death and no organ failure" holds with a wide margin. The claim "no cancer mutations" does not: the risk is small but not zero, and it is the reason this mission breaks NASA's current limit.
 
 | Scenario | Dose mSv | Cancer +% | Lens, % of cataract dose | Worst organ, % of failure dose | Acute death | Brain nuclei hit by iron |
 |---|---|---|---|---|---|---|
-| Default | 740 | 3.7 | 98 | 10 | 0.005% | 0.19% |
-| Solar minimum for the whole flight | 1439 | 7.0 | 197 | 20 | 0.0% | 0.26% |
-| Solar maximum for the whole flight | 625 | 3.1 | 82 | 8 | 0.0% | 0.17% |
-| Hull 5 g/cm² | 753 | 3.9 | 95 | 10 | 0.03% | 0.47% |
-| Hull 40 g/cm² aluminum | 662 | 3.3 | 91 | 9 | 0.0% | 0.06% |
-| Hull 40 g/cm² polyethylene | 592 | 2.9 | 82 | 8 | 0.0% | 0.01% |
-| 90-day transits | 506 | 2.5 | 68 | 7 | 0.0% | 0.10% |
-| Dense tracks fully spared (multiplier 0) | 234 | 1.2 | 50 | 5 | 0.0% | 0.19% |
-| Dense tracks twice as harmful (multiplier 2) | 1246 | 6.1 | 146 | 15 | 0.0% | 0.19% |
-| Cosmic rays ×10 (nearby supernova) | 7369 | 30 | 961 | 96 | 0.0% | 1.8% |
-| Cosmic rays ×100 | 73659 | 96 | 9596 | 960 | 21% | 17% |
+| Default | 734 | 3.7 | 97 | 10 | 0.005% | 0.19% |
+| Solar minimum for the whole flight | 1430 | 7.0 | 195 | 20 | 0.005% | 0.26% |
+| Solar maximum for the whole flight | 625 | 3.1 | 82 | 8 | 0.005% | 0.17% |
+| Hull 5 g/cm² | 747 | 3.8 | 95 | 9 | 0.05% | 0.47% |
+| Hull 40 g/cm² aluminum | 657 | 3.3 | 90 | 9 | 0% | 0.06% |
+| Hull 40 g/cm² polyethylene | 587 | 2.9 | 81 | 8 | 0% | 0.01% |
+| 90-day transits | 502 | 2.5 | 67 | 7 | 0% | 0.10% |
+| Dense tracks fully spared (multiplier 0) | 232 | 1.2 | 49 | 5 | 0% | 0.19% |
+| Dense tracks twice as harmful (multiplier 2) | 1236 | 6.1 | 144 | 14 | 0.02% | 0.19% |
+| Cosmic rays ×10 (nearby supernova) | 7309 | 30 | 953 | 95 | 0.01% | 1.9% |
+| Cosmic rays ×100 | 73059 | 96 | 9516 | 952 | 19% | 17% |
 
 What moves the answer: when you fly in the solar cycle (factor of two), how long you are in transit, and how harmful dense tracks really are. What barely moves it: a thicker aluminium hull. It stops iron nuclei but replaces them with secondary radiation.
 
@@ -74,10 +74,10 @@ The model's own Monte Carlo is re-run and, for every mission, the heart, lens an
 | All circulatory deaths | 1 − exp(−EAR·D), EAR 4.48%/Sv (US; 2.22–6.74), also UK 5.07, France 2.50, Russia 8.51: four of the nine national populations in the paper's Table 3, which are all-age figures applied here to a 45-year-old crew. No DDREF, as in Cucinotta et al. 2013. 7.5 years lost per death is 15 ÷ 2, our arithmetic from "about 2-times higher loss of life expectancy for cancer deaths" | Little et al. 2012; Cucinotta et al. 2013; Cucinotta, Cacao, Kim & Saganti 2020 (abstract) |
 | Dose for heart and eyes | RBE-weighted Gy-Eq as the central case, absorbed Gy as a lower bound (switch in the view) | |
 | Cataract | Share of missions with lens dose above 0.5 Gy; appears years to decades later, treated by surgery, not blindness | ICRP Publication 118 |
-| Brain | Not quantified: dose and iron hits per brain-cell nucleus only. Rodents show lasting reductions in neuron branching and synapse number, and memory deficits, at heavy-ion doses below 0.5 Gy | Nelson, Simonsen & Huff 2016, NASA HRP evidence report on CNS risks; Parihar et al. 2015 (Limoli lab; 0.05–0.3 Gy in mice) |
+| Brain | Not quantified: dose and iron-group (Z 26–28) hits per brain-cell nucleus only. Rodents show lasting reductions in neuron branching and synapse number, and memory deficits, at heavy-ion doses below 0.5 Gy | Nelson, Simonsen & Huff 2016, NASA HRP evidence report on CNS risks; Parihar et al. 2015 (Limoli lab; 0.05–0.3 Gy in mice) |
 | Life lost | Deaths from cancer × 15 + deaths from circulatory disease × 7.5 years. Nobody dies twice: the two risks compete, sharing 1 − (1 − REID_cancer)(1 − REID_circ) in proportion to their hazards (`S.competing`). Set against about 35 years left at 45 | United States Life Tables, 2022 (35.3 years) |
 
-Default mission, 800 re-flights: heart 0.46 Gy-Eq median (0.46–0.53), lens 0.49 Gy-Eq, above 0.5 Gy in 32% of missions, brain 0.46 Gy-Eq. Lifetime risk of radiation death 5.7% (cancer 3.6%, circulatory 2.1%; 1.1% on absorbed Gy). Heart-attack risk ×1.048, stroke ×1.100. Expected life lost about 8 months per crew member, but as a lottery: 94% lose nothing, 3.6% lose about 15 years, 2.1% about 7.5. Cucinotta et al. 2013 (Table 1, 940-day Mars mission, 45-year-old never-smokers) give cancer 2.75% / 3.56%, circulatory 1.62% / 1.55%, combined 4.28% / 4.98% (men / women), for average solar minimum with 20 g/cm² of aluminium in transit and 10 on the surface, no solar storms, and a circulatory risk driven by the blood-forming-organ dose equivalent rather than a heart dose; `node check.js` checks the default mission lands in that range. Caveats: straight-line dose response, no measured heavy-ion RBE for blood vessels, coefficients from atomic-bomb and occupational cohorts, all crew at a nominal 45 with sex not modelled. The 15 Gy-Eq heart "failure" bar used in flight is acute, radiotherapy-scale damage; the late risk is slow atherosclerosis over 10–30 years.
+Default mission, 800 re-flights: heart 0.46 Gy-Eq median (0.45–0.52), lens 0.48 Gy-Eq, above 0.5 Gy in 28% of missions (1% on absorbed Gy), brain 0.46 Gy-Eq. Lifetime risk of radiation death 5.6% (cancer 3.6%, circulatory 2.1%; 1.1% on absorbed Gy). Heart-attack risk ×1.047, stroke ×1.100. Expected life lost about 8 months per crew member, but as a lottery: 94% have no radiation death, 3.6% lose about 15 years, 2.1% about 7.5. Cucinotta et al. 2013 (Table 1, 940-day Mars mission, 45-year-old never-smokers) give cancer 2.75% / 3.56%, circulatory 1.62% / 1.55%, combined 4.28% / 4.98% (men / women), for average solar minimum with 20 g/cm² of aluminium in transit and 10 on the surface, no solar storms, and a circulatory risk driven by the blood-forming-organ dose equivalent rather than a heart dose; `node check.js` checks the default mission lands in that range. Caveats: straight-line dose response, no measured heavy-ion RBE for blood vessels, coefficients from atomic-bomb and occupational cohorts, all crew at a nominal 45 with sex not modelled. The 15 Gy-Eq heart "failure" bar used in flight is acute, radiotherapy-scale damage; the late risk is slow atherosclerosis over 10–30 years.
 
 ## Which particles are simulated
 
@@ -94,20 +94,20 @@ Default mission, 800 re-flights: heart 0.46 Gy-Eq median (0.46–0.53), lens 0.4
 | Solar wind, anomalous cosmic rays | Left out | Stopped by the first millimetre of hull |
 | Isotopes | Simplified | One mass number per element (helium-3 counted as helium-4) |
 
-Where the default mission's 740 mSv comes from:
+Where the default mission's 734 mSv comes from:
 
 | Source | mSv | Share |
 |---|---|---|
-| Secondary radiation (fitted term) | 618 | 84% |
+| Secondary radiation (fitted term) | 612 | 83% |
 | Hydrogen | 41 | 5.6% |
 | Helium | 12 | 1.6% |
-| Lithium to fluorine | 14 | 1.9% |
+| Lithium to fluorine | 14 | 2.0% |
 | Neon to sulfur | 24 | 3.3% |
-| Chlorine to manganese | 21 | 2.8% |
-| Iron, cobalt, nickel | 10 | 1.3% |
+| Chlorine to manganese | 21 | 2.9% |
+| Iron, cobalt, nickel | 10 | 1.4% |
 | Solar storms (all particles, included in the rows above) | 3 | 0.4% |
 
-Behind 20 g/cm² of hull plus the body's own depth, 95% of iron nuclei are stopped or broken up before they reach bone marrow. The split between "secondary radiation" and everything else is the least certain number in the model (see Limits).
+Behind 20 g/cm² of hull plus the body's own depth, 95% of iron nuclei are stopped or broken up before they reach bone marrow (a net figure: for lighter elements, fragments made on the way are counted back in). The split between "secondary radiation" and everything else is the least certain number in the model (see Limits).
 
 ## FLASH does not apply here; sparsity does
 
@@ -120,38 +120,40 @@ The **dense-track harm multiplier** lets you test the hypothesis directly. It sc
 ## How the model works
 
 1. **Source.** Local interstellar proton spectrum of Burger et al. 2000 as written by Usoskin et al. 2005 (equation 2), given to each of the 28 elements at its own rigidity, bent by the Sun with the force-field approximation. The modulation potential follows an 11-year cycle. Helium is 0.05 of hydrogen by number (Usoskin et al. 2005, from AMS, BESS and CAPRICE). Each heavier element takes its ratio to helium from the measured composition at about 1 GeV per nucleon (Mewaldt 1988, Table 1), times one common factor of 0.88.
-2. **Transport.** Each spectrum is marched through hull, storm shelter, Mars air, regolith and body tissue: Bethe stopping power with effective charge, nuclear attenuation (the Bradt–Peters form with the Westfall et al. 1979 parameters for nucleus on nucleus, Letaw et al. 1983 for proton on nucleus), and charge-conserving projectile fragmentation into every lighter element.
-3. **Secondaries.** Neutrons, pions and target fragments are not transported. They are a build-up term with two constants fitted to the dose and dose equivalent Curiosity measured in cruise. Turn it off with `secondaries: false`.
-4. **Solar storms.** Poisson arrivals scaled by solar activity; event size from the JPL lognormal fluence model with the >30 MeV parameters updated by Glover et al. 2008 (μ = 7.42, σ = 1.2; ECSS-E-ST-10-04C Table I-2, which gives 5.4 events per active year). The model's own rate is 6.9 per year at the peak of its activity curve, a setting with no source; proton spectra exponential in rigidity around 65 MV and fluence falling as 1/r² (both model assumptions). Helium and heavier ions follow the proton spectrum at the same energy per nucleon, scaled by the average composition of large events (Reames 1995). `sepIons` scales them: 0 is protons only.
+2. **Transport.** Each spectrum is marched through hull, storm shelter, Mars air, regolith and body tissue: Bethe stopping power with effective charge, nuclear attenuation (the Bradt–Peters form with the Westfall et al. 1979 parameters for nucleus on nucleus, Letaw et al. 1983 for proton on nucleus), and charge-conserving projectile fragmentation into every lighter element. Between energies the spectrum is read off a cubic in ln(flux); straight lines lose up to 12% of a soft storm's dose over the thickness of the hull.
+3. **Secondaries.** Neutrons, pions and target fragments are not transported. They are a build-up term with two constants fitted to the dose and dose equivalent Curiosity measured in cruise. The same constants are used for every material (probably too high behind water or polyethylene, which make fewer neutrons) and for cosmic rays only. Applied to storms they would raise the marrow dose equivalent of an average storm about 1.5 times behind the hull and 1.8 times in the shelter, so storm doses are more likely too low than too high. Turn it off with `secondaries: false`.
+4. **Solar storms.** Poisson arrivals scaled by solar activity; event size from the JPL lognormal fluence model with the >30 MeV parameters updated by Glover et al. 2008 (μ = 7.42, σ = 1.2; ECSS-E-ST-10-04C Table I-2, which gives 5.4 events per active year). The model's own rate is 6.9 per year at the peak of its activity curve, a setting with no source; proton spectra exponential in rigidity around 65 MV and fluence falling as 1/r² (both model assumptions). The fluence cap of 3×10¹⁰ per cm² touches 0.54% of storms but takes 45% off the average fluence of a storm. Transport is run at 8 solar levels and 6 hardness values; values between are read off a cubic through ln(dose), against the solar level or 1/R0. That matches direct transport within 0.05% for cosmic rays and 0.3% for storms. Helium and heavier ions follow the proton spectrum at the same energy per nucleon, scaled by the average composition of large events (Reames 1995). `sepIons` scales them: 0 is protons only.
 5. **Trajectory.** Coplanar Kepler orbits for Earth and Mars, Lambert arcs for the transfers, RK4 propagation. Eccentricities are parameters. Mercury and Venus in the map are scenery only.
 6. **Biology.** Per organ: absorbed dose, dose equivalent (ICRP 60 Q), RBE-weighted Gy-Eq. Tissue injury repairs exponentially (30 days for marrow and skin; none for lens and heart). Acute death when marrow injury passes an individual lethal dose drawn around LD50 = 4 Gy-Eq. Cancer risk = 5% per sievert, saturating, times a personal factor that averages 1. Cell hits are Poisson from particle fluence and a 100 µm² nucleus.
 7. **Per-element ledger.** For every element, every day: effective-dose contribution, absorbed dose, hits on a brain-cell nucleus, and particles reaching bone marrow, kept separately for cosmic rays and solar storms. They add up to the mission total exactly (checked).
-8. **Health bar.** `100 × (1 − worst organ's fraction of its failure dose − radiation cancer risk)`; zero on acute death.
+8. **Health bar.** `100 × (1 − personal sensitivity × worst organ's fraction of its failure dose − radiation cancer risk)`; zero on acute death.
 
 ## What it is checked against (`node check.js`)
 
 | Check | Reference | Model | Fitted? |
 |---|---|---|---|
 | Proton range in water, 100 MeV / 1 GeV | 7.72 / 325 g/cm² (PSTAR) | 7.72 / 325 | no |
-| Annual cell-nucleus hits, solar min, 4 g/cm² Al + 5 g/cm² tissue: Z 3–9, 10–16, 17–25, 26–28 | 0.67, 0.105, 0.016, 0.0099: mean hits from the published chance of at least one hit a year, 0.49, 0.10, 0.016, 0.0099 (Curtis & Letaw 1989) | 0.66, 0.105, 0.016, 0.0096 | one common scale for all Z ≥ 3 |
+| Annual cell-nucleus hits, solar min, 4 g/cm² Al + 5 g/cm² tissue: Z 3–9, 10–16, 17–25, 26–28 | 0.67, 0.105, 0.016, 0.0099: mean hits from the published chance of at least one hit a year, 0.49, 0.10, 0.016, 0.0099 (Curtis & Letaw 1989) | 0.66, 0.106, 0.016, 0.0097 | one common scale for all Z ≥ 3 |
 | Same, protons and helium | ~122 and ~12 ("about once every 3 days", "about once a month") | 147 and 12.4 | no |
 | Curiosity cruise dose | 0.48 ± 0.08 mGy/d, 1.84 ± 0.30 mSv/d at about 635 MV (Hassler et al. 2014) | same | yes (two constants) |
 | Curiosity Mars surface dose | 0.210 ± 0.040 mGy/d, 0.64 ± 0.12 mSv/d at about 577 MV (Hassler et al. 2014) | 0.22, 0.70 | no |
 | Dose-rate change with solar modulation 550→800 MV | ×0.79 from the detector-E fit of Guo et al. 2015, ×0.76 from detector B (our arithmetic on their fits) | ×0.67 | no |
-| August-1972-class storm, marrow dose behind 5 g/cm² Al | about 0.5 Gy to blood-forming organs (Wilson et al., NTRS 20040100724) | 0.37 Gy (0.33 from protons alone) | no |
+| August-1972-class storm, marrow dose behind 5 g/cm² Al | about 0.5 Gy to blood-forming organs (Wilson et al., NTRS 20040100724) | 0.39 Gy (0.34 from protons alone) | no |
+| Doses read from the tables against transport run at that solar level or storm hardness | equal | within 0.05% (cosmic rays), 0.3% (storms) | no |
+| Storm protons through 20 g/cm² Al + 5 g/cm² water against the exact slowing-down answer | equal | within 0.4% | no |
 | Per-element doses add up to the mission total | 1 | 1.000 | no |
-| Late effects, default mission: cancer / circulatory / combined %REID | 2.75–3.56 / 1.55–1.62 / 4.28–4.98 (Cucinotta 2013) | 3.6 / 2.1 / 5.7 (circulatory 1.1 on absorbed Gy) | no |
+| Late effects, default mission: cancer / circulatory / combined %REID | 2.75–3.56 / 1.55–1.62 / 4.28–4.98 (Cucinotta 2013) | 3.6 / 2.1 / 5.6 (circulatory 1.1 on absorbed Gy) | no |
 | NASA planning rates | 1.5 mSv/d transit, about 0.5 mSv/d surface (NASA OCHMO technical brief) | 1.8 and 0.53 at the 2012 solar level | no |
 
 With the common heavy-ion factor at 1 (pure Mewaldt ratios to helium) the four heavy groups come out 10–16% above Curtis & Letaw. The table's own uncertainty on helium is ±22%, so 0.88 is inside the data.
 
 ## Limits you should know about
 
-- Without the fitted secondaries term, primaries and their fragments explain only about half of the dose equivalent Curiosity measured. The totals are anchored to measurement; the split between primary ions and secondaries deep in the body is not. Full transport codes put the secondary share lower than this model's 84% and the heavy-ion share higher, so read the per-element doses as lower bounds on the direct contribution and the hit counts as the firmer numbers.
+- Without the fitted secondaries term, primaries and their fragments explain only about half of the dose equivalent Curiosity measured. The totals are anchored to measurement; the split between primary ions and secondaries deep in the body is not. Full transport codes put the secondary share lower than this model's 83% and the heavy-ion share higher, so read the per-element doses as lower bounds on the direct contribution and the hit counts as the firmer numbers.
 - The Mewaldt abundance table was read from a scanned copy of the paper. All 28 values, and all 20 solar-storm values from Reames, were re-read against the source tables in December 2026 and match.
 - Solar-storm ions are given the proton spectrum at the same energy per nucleon. Real events vary several-fold in helium and iron content from one storm to the next.
 - Organs sit at one depth in a slab. A real body is shielded differently from every direction.
-- Checked against the documents: the NASA organ limits (NASA-STD-3001 Volume 1 Rev C, Table 4.8-1; the brain row there is in mGy at the hippocampus, not mGy-Eq), the 600 mSv career and 250 mSv storm design limits (OCHMO technical brief), 5%/Sv and an LD50 of about 4 Gy (ICRP 103), and the first-effect thresholds for skin, lens, marrow, heart, brain and kidneys (ICRP 118).
+- Checked against the documents: the NASA organ limits (NASA-STD-3001 Volume 1 Rev C, Table 4.8-1; the brain row there is in mGy at the hippocampus, not mGy-Eq, and the model compares it that way), the 600 mSv career and 250 mSv storm design limits (OCHMO technical brief), 5%/Sv and an LD50 of about 4 Gy (ICRP 103), and the first-effect thresholds for skin, lens, marrow, heart, brain and kidneys (ICRP 118).
 - Not from any source: the organ failure doses, the liver's first-effect threshold, the tissue repair times, the split of the remaining effective-dose weight between heart, liver and kidneys, the storm spectrum hardness (65 MV) and fluence cap, the 33 mb proton–proton cross-section, and the three depths (3, 9, 50 g/cm²) that stand for Curiosity's shielding bands. They are settings of this model.
 - The Mars-surface prediction is 6% high in absorbed dose and 9% high in dose equivalent. That is inside the measurement's ±19%, but it is not the 5% an earlier version of this page claimed: that figure came from testing at 650 MV instead of the 577 MV the paper reports.
 - Heavy-ion effects on the brain and on the heart at these doses are an open research question. The model applies conventional thresholds and cannot settle it.

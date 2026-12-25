@@ -58,8 +58,38 @@ check('marrow dose behind 20 g/cm2 Al (Gy; shelter, <0.1)', sep(20)[2], 0.005, 0
 check('helium + heavy ions add this much to the marrow dose', sep(5)[2] / sep(5, 0)[2] - 1, 0.05, 0.25, 'He/H = 0.036 by number, Z2 = 4');
 check('...and to the skin dose behind 1 g/cm2', sep(1)[0] / sep(1, 0)[0] - 1, 0.05, 0.4);
 
-console.log('\n-- trajectory --');
 const env = S.buildEnvironment(S.DEFAULTS), m = env.mission;
+{ // the dose climbs steeply with storm hardness R0, so the table the mission reads must match transport run at that R0
+  const hull = [['aluminum', 20]], shelter = hull.concat([['polyethylene', 20]]), sp = (r0) => P.sepSpectrum(r0, 1);
+  const eff = (orgs) => orgs.reduce((e, a, o) => e + S.ORGANS[o].w * (a[f.HL] + a[f.HH]), 0) * 1e3;
+  const direct = { sepTransit: (r) => P.organTallies(sp(r), hull, false), sepShelter: (r) => P.organTallies(sp(r), shelter, false), sepSurface: (r) => P.surfaceTallies(() => sp(r), S.DEFAULTS, false) };
+  for (const [k, label] of [['sepTransit', 'behind the hull'], ['sepShelter', 'in the shelter'], ['sepSurface', 'on Mars']]) {
+    const err = [47, 50, 65, 70, 95, 130, 180].map((r) => S.sepEffDose(env, S.DEFAULTS, r, k) / eff(direct[k](r)) - 1);
+    check(`storm table vs direct transport ${label}, worst error`, Math.max(...err.map(Math.abs)), 0, 0.005, 'was 0.6 to 1.7 at 50 MV with straight lines');
+  }
+  const sun = [280, 400, 520, 700, 900, 1100, 1400]; // solar levels between the 8 where transport is run
+  const errS = sun.map((v) => S.gcrEffRate(env, S.DEFAULTS, v, false) / (eff(P.organTallies(P.gcrSpectrum(v), hull, true)) * DAY) - 1);
+  check('cosmic-ray table vs direct transport, worst error', Math.max(...errS.map(Math.abs)), 0, 0.001, 'was 0.015 with straight lines');
+  // slowing down in many small steps against the exact one-step answer, for storm protons alone (no fragments)
+  const T = P.T, n = T.length, lerp = (x, X, Y) => { let lo = 0, hi = n - 1; while (hi - lo > 1) { const c = (lo + hi) >> 1; if (X[c] <= x) lo = c; else hi = c; } return Y[lo] + ((Y[hi] - Y[lo]) * (x - X[lo])) / (X[hi] - X[lo]); };
+  const MP = 938.272, LT = Array.from(T, Math.log), tb = ['aluminum', 'water'].map((k) => P.tables(k)), S0 = (k, t) => Math.exp(lerp(Math.log(t), LT, tb[k].LS[0]));
+  const back = (k, t, x) => Math.exp(lerp(Math.log(Math.exp(lerp(Math.log(t), LT, tb[k].LR[0])) + x), tb[k].LR[0], LT)); // energy needed x g/cm2 earlier
+  const src = (t, R0) => { const R = Math.sqrt(t * (t + 2 * MP)), R30 = Math.sqrt(30 * (30 + 2 * MP)); return (Math.exp(-(R - R30) / R0) / R0) * ((t + MP) / R); };
+  const worst = Math.max(...[40, 65, 110].map((R0) => {
+    const F = P.sepSpectrum(R0, 0); P.march(F, 'aluminum', 20); P.march(F, 'water', 5);
+    let got = 0, want = 0;
+    for (let k = 0; k < n; k++) {
+      const w = 0.5 * ((k < n - 1 ? T[k + 1] : T[k]) - (k ? T[k - 1] : T[k])) * tb[1].S[0][k], t1 = back(1, T[k], 5);
+      if (T[k] > 5e4) continue; // the range table ends at 1e5
+      const t2 = back(0, t1, 20);
+      got += w * F[0][k]; want += w * src(t2, R0) * (S0(1, t1) / S0(1, T[k])) * (S0(0, t2) / S0(0, t1)) * Math.exp(-20 / tb[0].lam[0] - 5 / tb[1].lam[0]);
+    }
+    return Math.abs(got / want - 1);
+  }));
+  check('storm protons through 20 Al + 5 water vs exact, worst error', worst, 0, 0.01, 'was 0.12 with straight lines between energies');
+}
+
+console.log('\n-- trajectory --');
 check('Lambert arc reaches Mars (miss, AU)', m.out.miss, 0, 1e-4);
 check('Lambert arc reaches Earth on return (miss, AU)', m.back.miss, 0, 1e-4);
 check('outbound departure v-infinity (km/s)', m.out.vinfDep, 2.5, 6);
@@ -74,6 +104,8 @@ let ionSum = 0, secShare = 0, feShare = 0;
 for (let s = 0; s <= NS; s++) ionSum += run.ion.gcr.E[s][last] + run.ion.sep.E[s][last];
 secShare = run.ion.gcr.E[NS][last] / run.effMSv; feShare = run.ion.gcr.E[25][last] / run.effMSv;
 check('per-element doses add up to the total (ratio)', ionSum / run.effMSv, 0.999, 1.001);
+check('iron-group hits: organ tally over per-element ledger', run.organs.find((o) => o.key === 'brain').hitFe / [25, 26, 27].reduce((v, s) => v + run.ion.gcr.hit[s][last] + run.ion.sep.hit[s][last], 0), 0.999, 1.001, 'cosmic rays and storms');
+{ const b = run.limits.find((x) => x.organ === 'Brain'), o = run.organs.find((x) => x.key === 'brain'); check('brain limit is compared in absorbed mGy, as NASA-STD-3001 states it (ratio)', b.career / (o.doseGy * 1e3), 0.999, 1.001); }
 check('share of dose from secondary radiation (fitted term)', secShare, 0.3, 0.9, 'the least certain split in the model');
 check('share of dose from iron nuclei', feShare, 0.005, 0.2);
 const mc = S.monteCarlo(S.DEFAULTS, env, 300);
@@ -109,11 +141,11 @@ console.log('\n-- cruise shield --');
   const thin = mk({ cruiseShield: 'regolith', cruiseShieldThickness: 1e-6 }), out = mk({ cruiseShield: 'regolith', cruiseShieldThickness: 100, cruiseShieldReturn: false });
   const all = mk({ cruiseShield: 'regolith', cruiseShieldThickness: 100, cruiseShieldCover: 'all' });
   const a = 4.5, d = 4.5, caps = (2 * 4 * Math.asin((a * a) / (a * a + 4 * d * d))) / (4 * Math.PI);
-  check('no shield: default mission unchanged, mSv (739.80)', base.r.effMSv, 739.7, 739.9);
+  check('no shield: default mission unchanged, mSv (733.82)', base.r.effMSv, 733.72, 733.92);
   check('vanishing shield reproduces no shield (ratio)', thin.r.effMSv / base.r.effMSv, 0.9995, 1.0005);
   check('open end caps, share of sky (analytic 0.1282)', ice.e.shield.openSky / caps, 0.98, 1.02);
   check('all six faces leave no open sky', all.e.shield.openSky, 0, 1e-9);
-  check('ice walls 100 g/cm2: mission mSv (431.5)', ice.r.effMSv, 429.5, 433.5);
+  check('ice walls 100 g/cm2: mission mSv (428.8)', ice.r.effMSv, 426.8, 430.8);
   check('ice walls 100 g/cm2: mass, t (ice.js: 201.1)', ice.e.shield.massT, 200.5, 201.7);
   check('regolith vs ice at equal g/cm2 (regolith shields less)', reg.r.effMSv / ice.r.effMSv, 1.005, 1.15);
   check('regolith is thinner than ice at equal g/cm2 (ratio 0.92/1.5)', reg.e.shield.thicknessM / ice.e.shield.thicknessM, 0.61, 0.62);

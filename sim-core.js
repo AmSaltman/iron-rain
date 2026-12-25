@@ -93,8 +93,8 @@
   // fail: Gy-Eq at which the organ is taken as failed. Illustrative values chosen for this model, not from ICRP 118
   //    or any other source (marrow 4 is the LD50 below).
   // tau: tissue recovery time constant in days (Infinity = damage accumulates, no repair credit). Model assumption.
-  // nasa: NASA-STD-3001 Volume 1 Revision C, Table 4.8-1, limits [30-day, 1-year, career] in mGy-Eq. The standard
-  //    states the brain (central nervous system) row in mGy at the hippocampus, not mGy-Eq.
+  // nasa: NASA-STD-3001 Volume 1 Revision C, Table 4.8-1, limits [30-day, 1-year, career] in mGy-Eq, except the
+  //    brain (central nervous system) row, which the standard states in absorbed mGy at the hippocampus.
   const ORGANS = [
     { key: 'skin', label: 'Skin', depth: 0.1, w: 0.01, onset: 2, fail: 15, tau: 30, nasa: [1500, 3000, 6000] },
     { key: 'lens', label: 'Eyes (lens)', depth: 0.3, w: 0, onset: 0.5, fail: 5, tau: Infinity, nasa: [1000, 2000, 4000] },
@@ -223,7 +223,7 @@
     if (plan) return plan;
     const tb = tables(matKey);
     plan = SPECIES.map((sp, s) => {
-      const J = new Int32Array(N), Fr = new Float64Array(N), Ra = new Float64Array(N);
+      const J = new Int32Array(N), Fr = new Float64Array(N), Ra = new Float64Array(N), B = new Int32Array(N), W = new Float64Array(4 * N);
       const R = tb.R[s], LR = tb.LR[s], LS = tb.LS[s], S = tb.S[s];
       for (let k = 0; k < N; k++) {
         const rt = R[k] + dx;
@@ -232,15 +232,20 @@
         while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (R[mid] <= rt) lo = mid; else hi = mid; }
         const f = (Math.log(rt) - LR[lo]) / (LR[lo + 1] - LR[lo]);
         J[k] = lo; Fr[k] = f; Ra[k] = Math.exp(LS[lo] + f * (LS[lo + 1] - LS[lo])) / S[k];
+        // cubic (4-point Lagrange) weights on ln(flux), at nodes B..B+3 of the logarithmic energy grid
+        const b = Math.min(Math.max(lo - 1, 0), N - 4), x = lo + f - b;
+        B[k] = b;
+        W[4 * k] = -((x - 1) * (x - 2) * (x - 3)) / 6; W[4 * k + 1] = (x * (x - 2) * (x - 3)) / 2;
+        W[4 * k + 2] = -(x * (x - 1) * (x - 3)) / 2; W[4 * k + 3] = (x * (x - 1) * (x - 2)) / 6;
       }
-      return { J, Fr, Ra, surv: Math.exp(-dx / tb.lam[s]) };
+      return { J, Fr, Ra, B, W, surv: Math.exp(-dx / tb.lam[s]) };
     });
     if (planCache.size > 400) planCache.clear();
     planCache.set(key, plan);
     return plan;
   }
 
-  const scratch = new Float64Array(N);
+  const scratch = new Float64Array(N), lnF = new Float64Array(N);
   /** Move the flux F (array of per-species spectra) through X g/cm2 of a material. Mutates F. */
   function march(F, matKey, X, maxStep) {
     if (X <= 0) return F;
@@ -258,11 +263,16 @@
       }
       for (let s = 0; s < NS; s++) { // continuous slowing down
         const Fs = F[s]; if (!Fs) continue;
-        const { J, Fr, Ra } = plan[s];
+        const { J, Fr, Ra, B, W } = plan[s];
+        // Straight lines between grid points cut under a curved spectrum a little at every step, and the errors add up:
+        // up to 12% of the dose too low for soft storm protons. A cubic through four points removes that.
+        for (let k = 0; k < N; k++) lnF[k] = Fs[k] > 0 ? Math.log(Fs[k]) : -Infinity;
         for (let k = 0; k < N; k++) {
           const j = J[k];
           if (j < 0) { scratch[k] = 0; continue; }
-          const a = Fs[j], b = Fs[j + 1];
+          const m = B[k], q = 4 * k, y = W[q] * lnF[m] + W[q + 1] * lnF[m + 1] + W[q + 2] * lnF[m + 2] + W[q + 3] * lnF[m + 3];
+          if (lnF[m] > -Infinity && lnF[m + 1] > -Infinity && lnF[m + 2] > -Infinity && lnF[m + 3] > -Infinity) { scratch[k] = Math.exp(y) * Ra[k]; continue; }
+          const a = Fs[j], b = Fs[j + 1]; // next to an empty part of the spectrum
           scratch[k] = (a > 0 && b > 0 ? a * Math.pow(b / a, Fr[k]) : a + (b - a) * Fr[k]) * Ra[k];
         }
         Fs.set(scratch);
@@ -285,7 +295,7 @@
     const out = new Float64Array(KT), Sw = tables('water').S;
     for (let s = 0; s < NS; s++) {
       const Fs = F[s]; if (!Fs) continue;
-      const sp = SPECIES[s], heavy = sp.Z >= 3, rbe = sp.Z === 1 ? 1.5 : 2.5;
+      const heavy = SPECIES[s].Z >= 3;
       let d = 0, h = 0, n = 0, n10 = 0, n100 = 0, src = 0;
       for (let k = 0; k < N; k++) {
         const f = Fs[k] * WT[k]; if (f === 0) continue;
@@ -294,13 +304,22 @@
         if (L > 10) n10 += f; if (L > 100) n100 += f;
         if (!heavy) src += (f * S * T[k] * T[k]) / (T[k] * T[k] + SEC_T0 * SEC_T0);
       }
-      d *= GY_PER_MEV_G; h *= GY_PER_MEV_G;
-      out[heavy ? DH : DL] += d; out[heavy ? HH : HL] += h; out[heavy ? GH : GL] += d * rbe;
-      if (sp.Z >= 10) out[DZ10] += d;
-      out[FLU + groupOf(sp.Z)] += n; out[LET10] += n10; out[LET100] += n100; out[SRC] += src * GY_PER_MEV_G;
-      out[SPD + s] = d; out[SPH + s] = h; out[SPF + s] = n;
+      out[LET10] += n10; out[LET100] += n100; out[SRC] += src * GY_PER_MEV_G;
+      out[SPD + s] = d * GY_PER_MEV_G; out[SPH + s] = h * GY_PER_MEV_G; out[SPF + s] = n;
     }
     out[SRC] *= 1 - Math.exp(-(F.x || 0) / SEC_BUILDUP);
+    return sumElements(out);
+  }
+  /** Fill the light / heavy / group totals of a tally from its per-element slots, so the two can never disagree. */
+  function sumElements(out) {
+    for (const k of [DL, DH, HL, HH, GL, GH, DZ10]) out[k] = 0;
+    for (let q = 0; q < 6; q++) out[FLU + q] = 0;
+    for (let s = 0; s < NS; s++) {
+      const Z = SPECIES[s].Z, heavy = Z >= 3, d = out[SPD + s];
+      out[heavy ? DH : DL] += d; out[heavy ? HH : HL] += out[SPH + s]; out[heavy ? GH : GL] += d * (Z === 1 ? 1.5 : 2.5);
+      if (Z >= 10) out[DZ10] += d;
+      out[FLU + groupOf(Z)] += out[SPF + s];
+    }
     return out;
   }
 
@@ -367,9 +386,9 @@
     if (!on) return t;
     const c = calibration();
     t[SD] = c.cD * t[SRC]; t[SH] = c.cH * t[SRC];
-    t[DL] += t[SD]; t[GL] += SEC_RBE * t[SD]; t[HL] += t[SH];
-    return t;
+    return addSecondaries(t);
   }
+  function addSecondaries(t) { t[DL] += t[SD]; t[GL] += SEC_RBE * t[SD]; t[HL] += t[SH]; return t; }
 
   /** Tallies at every organ depth behind a stack of layers [[material, g/cm2], ...]. */
   function organTallies(F, layers, cal) {
@@ -389,8 +408,35 @@
     return acc;
   }
 
-  const PHI_GRID = [250, 350, 450, 600, 800, 1000, 1250, 1600];
-  const R0_GRID = [40, 60, 80, 110, 150, 210];
+  // Transport is run at 8 solar levels (modulation potential, MV) and 6 storm hardnesses (R0, MV); every other value is
+  // interpolated. The dose is a curve in both, so straight lines between those points overstate it: by up to 1.5% for
+  // cosmic rays, and for a 50 MV storm by 65% behind the hull and 169% in the shelter, because there the dose climbs about
+  // as e^(-R/R0) for the rigidity R needed to get through. refine() instead puts a cubic through ln(value) at the four
+  // nearest points, against the solar level or against 1/R0, element by element, and tabulates it on a fine grid
+  // (PHI_FINE, R0_FINE) where the straight lines simulate() uses are good enough.
+  const PHI_GRID = [250, 350, 450, 600, 800, 1000, 1250, 1600], PHI_FINE = [];
+  for (let v = PHI_GRID[0]; v <= PHI_GRID[PHI_GRID.length - 1]; v += 25) PHI_FINE.push(v);
+  const R0_GRID = [40, 60, 80, 110, 150, 210], R0_FINE = [];
+  for (let i = 0, n = 64, a = 1 / R0_GRID[0], b = 1 / R0_GRID[R0_GRID.length - 1]; i <= n; i++) R0_FINE.push(i === n ? 1 / b : 1 / (a + ((b - a) * i) / n));
+  /** rows[grid point] -> rows[fine point], each row an array of numbers >= 0. x maps a grid value to its coordinate. */
+  function refineRows(rows, grid, fine, x) {
+    const X = grid.map(x), ln = rows.map((a) => a.map((v) => (v > 0 ? Math.log(v) : -Infinity)));
+    return fine.map((v) => {
+      let j = 0; while (j < grid.length - 2 && grid[j + 1] < v) j++;
+      const b = Math.min(Math.max(j - 1, 0), grid.length - 4), c = x(v), u = (c - X[j]) / (X[j + 1] - X[j]);
+      const w = [0, 1, 2, 3].map((p) => { let q = 1; for (let t = 0; t < 4; t++) if (t !== p) q *= (c - X[b + t]) / (X[b + p] - X[b + t]); return q; });
+      return rows[j].map((a, k) => {
+        const y = w[0] * ln[b][k] + w[1] * ln[b + 1][k] + w[2] * ln[b + 2][k] + w[3] * ln[b + 3][k];
+        return isFinite(y) ? Math.exp(y) : a + (rows[j + 1][k] - a) * u; // straight line where a value is zero
+      });
+    });
+  }
+  /** The same for tab[grid point][organ] of tallies; the totals are added up again from the interpolated elements. */
+  function refine(tab, grid, fine, x) {
+    const byOrgan = tab[0].map((_, o) => refineRows(tab.map((orgs) => orgs[o]), grid, fine, x));
+    return fine.map((_, i) => byOrgan.map((rows) => addSecondaries(sumElements(rows[i]))));
+  }
+  const refineSun = (tab) => refine(tab, PHI_GRID, PHI_FINE, (v) => v), refineStorms = (tab) => refine(tab, R0_GRID, R0_FINE, (v) => 1 / v);
   const memo = new Map();
   function memoize(key, fn) {
     if (!memo.has(key)) { if (memo.size > 60) memo.clear(); memo.set(key, fn()); }
@@ -605,12 +651,12 @@
     const transitKey = ['t', p.shieldMaterial, p.shieldThickness, cal].join('|');
     const shelterKey = ['s', p.shieldMaterial, p.shieldThickness, p.shelterExtra, ions].join('|');
     const surfKey = ['m', p.atmColumn, p.habThickness, cal].join('|');
-    const gcrTransit = memoize(transitKey, () => PHI_GRID.map((phi) => organTallies(gcrSpectrum(phi), hull, cal)));
-    const gcrSurface = memoize(surfKey, () => PHI_GRID.map((phi) => surfaceTallies(() => gcrSpectrum(phi), p, cal)));
-    const sepTransit = memoize('e' + transitKey + ions, () => R0_GRID.map((r0) => organTallies(sepSpectrum(r0, ions), hull, false)));
-    const sepShelter = memoize(shelterKey, () => R0_GRID.map((r0) => organTallies(sepSpectrum(r0, ions), hull.concat([['polyethylene', p.shelterExtra]]), false)));
-    const sepSurface = memoize('e' + surfKey + ions, () => R0_GRID.map((r0) => surfaceTallies(() => sepSpectrum(r0, ions), p, false)));
-    const free = memoize('free', () => PHI_GRID.map((phi) => tally(gcrSpectrum(phi)).slice(SPF, SPF + NS)));
+    const gcrTransit = memoize(transitKey, () => refineSun(PHI_GRID.map((phi) => organTallies(gcrSpectrum(phi), hull, cal))));
+    const gcrSurface = memoize(surfKey, () => refineSun(PHI_GRID.map((phi) => surfaceTallies(() => gcrSpectrum(phi), p, cal))));
+    const sepTransit = memoize('e' + transitKey + ions, () => refineStorms(R0_GRID.map((r0) => organTallies(sepSpectrum(r0, ions), hull, false))));
+    const sepShelter = memoize(shelterKey, () => refineStorms(R0_GRID.map((r0) => organTallies(sepSpectrum(r0, ions), hull.concat([['polyethylene', p.shelterExtra]]), false))));
+    const sepSurface = memoize('e' + surfKey + ions, () => refineStorms(R0_GRID.map((r0) => surfaceTallies(() => sepSpectrum(r0, ions), p, false))));
+    const free = memoize('free', () => refineRows(PHI_GRID.map((phi) => tally(gcrSpectrum(phi)).slice(SPF, SPF + NS)), PHI_GRID, PHI_FINE, (v) => v));
     const sp = { gcrTransit: speciesTable(gcrTransit), gcrSurface: speciesTable(gcrSurface), sepTransit: speciesTable(sepTransit), sepShelter: speciesTable(sepShelter), sepSurface: speciesTable(sepSurface), free };
     const env = { mission: buildMission(p), gcrTransit, gcrSurface, sepTransit, sepShelter, sepSurface, sp, shield: null, back: null };
     const sh = shieldGeometry(p);
@@ -620,9 +666,9 @@
       const gTab = memoize('cg|' + sh.mat + transitKey, () => PHI_GRID.map((phi) => shieldTables(gcrSpectrum(phi), sh.mat, [hull], cal)[0]));
       const sTab = memoize('cs|' + sh.mat + shelterKey, () => R0_GRID.map((r0) => shieldTables(sepSpectrum(r0, ions), sh.mat, [hull, shelter], false)));
       const bare = { gcrTransit, sepTransit, sepShelter, sp: { gcrTransit: sp.gcrTransit, sepTransit: sp.sepTransit, sepShelter: sp.sepShelter } };
-      env.gcrTransit = gTab.map((t) => shieldAverage(t, sh.w));
-      env.sepTransit = sTab.map((t) => shieldAverage(t[0], sh.w));
-      env.sepShelter = sTab.map((t) => shieldAverage(t[1], sh.w));
+      env.gcrTransit = refineSun(gTab.map((t) => shieldAverage(t, sh.w)));
+      env.sepTransit = refineStorms(sTab.map((t) => shieldAverage(t[0], sh.w)));
+      env.sepShelter = refineStorms(sTab.map((t) => shieldAverage(t[1], sh.w)));
       env.sp = Object.assign({}, sp, { gcrTransit: speciesTable(env.gcrTransit), sepTransit: speciesTable(env.sepTransit), sepShelter: speciesTable(env.sepShelter) });
       env.shield = sh; env.bare = bare;
       if (!sh.bothLegs) env.back = bare; // cassettes left at Mars: the return cruise has the hull only
@@ -637,7 +683,7 @@
 
   /** GCR effective dose rate (mSv/day) for a given modulation potential; used for the "how much is the Sun deflecting" readout. */
   function gcrEffRate(env, p, phi, surface) {
-    const tab = surface ? env.gcrSurface : env.gcrTransit, [g0, gf] = gridPos(PHI_GRID, phi);
+    const tab = surface ? env.gcrSurface : env.gcrTransit, [g0, gf] = gridPos(PHI_FINE, phi);
     let e = 0;
     for (let o = 0; o < NO; o++) {
       const a = tab[g0][o], b = tab[g0 + 1][o];
@@ -645,6 +691,18 @@
       e += ORGANS[o].w * (d + p.hzeFactor * (v(HL) + v(HH) - d));
     }
     return e * DAY * 1e3 * p.gcrMultiplier;
+  }
+
+  /** Effective dose (mSv) of one storm per unit >30 MeV proton fluence, as the mission reads it off the tables, for a
+   *  hardness r0 in MV. where: 'sepTransit' (hull), 'sepShelter' or 'sepSurface'. */
+  function sepEffDose(env, p, r0, where) {
+    const [j, jf] = gridPos(R0_FINE, r0);
+    let e = 0;
+    for (let o = 0; o < NO; o++) {
+      const a = env[where][j][o], b = env[where][j + 1][o], v = (k) => a[k] + (b[k] - a[k]) * jf, d = v(DL) + v(DH);
+      e += ORGANS[o].w * (d + p.hzeFactor * (v(HL) + v(HH) - d));
+    }
+    return e * 1e3;
   }
 
   // ---------- random ----------
@@ -675,7 +733,7 @@
     const hitFe = new Float64Array(NO), hitHZE = new Float64Array(NO), flu = new Float64Array(6);
     const dailyG = ORGANS.map(() => new Float32Array(n + 1));
     let E = 0, Egcr = 0, Esep = 0, dz10Brain = 0, dz10Year = 0, maxSepE = 0, gcrDoseSum = 0;
-    const dz10Daily = new Float32Array(n + 1);
+    const dz10Daily = new Float32Array(n + 1), brainDaily = new Float32Array(n + 1); // absorbed Gy in the brain
     const events = [];
     const rec = record ? {
       E: new Float32Array(n + 1), rate: new Float32Array(n + 1), phi: new Float32Array(n + 1), act: new Float32Array(n + 1),
@@ -707,7 +765,7 @@
       if (i > 0) {
         // galactic cosmic rays: one day's worth
         const tr = env.back && m.phase[i] === 2 ? env.back : env; // transit tables for this leg
-        const tab = surface ? env.gcrSurface : tr.gcrTransit, [g0, gf] = gridPos(PHI_GRID, phi);
+        const tab = surface ? env.gcrSurface : tr.gcrTransit, [g0, gf] = gridPos(PHI_FINE, phi);
         const scale = DAY * p.gcrMultiplier * (1 + p.gcrGradient * (r - 1));
         for (let o = 0; o < NO; o++) {
           const a = tab[g0][o], b = tab[g0 + 1][o], v = (k) => (a[k] + (b[k] - a[k]) * gf) * scale;
@@ -716,7 +774,7 @@
           cumH[o] += h; dayG[o] += g; dayE += ORGANS[o].w * h;
           hitFe[o] += v(FLU + 5) * areaCm2;
           hitHZE[o] += (v(FLU + 2) + v(FLU + 3) + v(FLU + 4) + v(FLU + 5)) * areaCm2;
-          if (o === BRAIN) { dz10Daily[i] = v(DZ10); dz10Brain += dz10Daily[i]; }
+          if (o === BRAIN) { brainDaily[i] = d; dz10Daily[i] = v(DZ10); }
           if (o === MARROW) { for (let q = 0; q < 6; q++) flu[q] += v(FLU + q); feCount += v(FLU + 5) * BODY_AREA; gcrDoseSum += v(DL) + v(DH); }
         }
         Egcr += dayE;
@@ -729,14 +787,17 @@
         const nEv = rng.poisson((p.sepRatePeak * act) / 365.25);
         for (let e = 0; e < nEv; e++) {
           const f30 = Math.min(p.sepCap, Math.pow(10, p.sepMu + p.sepSigma * rng.normal())) * Math.pow(r, -p.sepRadialExp);
-          const r0 = Math.min(210, Math.max(40, p.sepR0 * Math.exp(p.sepR0Sigma * rng.normal()))), [j0, jf] = gridPos(R0_GRID, r0);
+          const r0 = Math.min(210, Math.max(40, p.sepR0 * Math.exp(p.sepR0Sigma * rng.normal()))), [j0, jf] = gridPos(R0_FINE, r0);
           const open = surface ? env.sepSurface : tr.sepTransit, shel = surface ? env.sepSurface : tr.sepShelter, sc = surface ? 0 : p.shelterCompliance;
           let evE = 0, evM = 0;
           for (let o = 0; o < NO; o++) {
             const v = (k) => f30 * ((1 - sc) * (open[j0][o][k] + (open[j0 + 1][o][k] - open[j0][o][k]) * jf) + sc * (shel[j0][o][k] + (shel[j0 + 1][o][k] - shel[j0][o][k]) * jf));
             const d = v(DL) + v(DH), h = d + hz * (v(HL) + v(HH) - d), g = d + hz * (v(GL) + v(GH) - d);
             cumD[o] += d; cumH[o] += h; dayG[o] += g; evE += ORGANS[o].w * h;
-            if (o === MARROW) evM = g;
+            hitFe[o] += v(FLU + 5) * areaCm2;
+            hitHZE[o] += (v(FLU + 2) + v(FLU + 3) + v(FLU + 4) + v(FLU + 5)) * areaCm2;
+            if (o === BRAIN) { brainDaily[i] += d; dz10Daily[i] += v(DZ10); }
+            if (o === MARROW) { evM = g; for (let q = 0; q < 6; q++) flu[q] += v(FLU + q); feCount += v(FLU + 5) * BODY_AREA; }
           }
           dayE += evE; Esep += evE; maxSepE = Math.max(maxSepE, evE);
           if (ion) {
@@ -779,12 +840,13 @@
       max30: window(dailyG[i], 30) * 1e3, maxYear: window(dailyG[i], 365) * 1e3,
       hitFe: hitFe[i], hitHZE: hitHZE[i],
     }));
-    dz10Year = window(dz10Daily, 365);
+    dz10Year = window(dz10Daily, 365); dz10Brain = dz10Daily.reduce((a, b) => a + b, 0);
     const limits = [];
     ORGANS.forEach((o, i) => {
       if (!o.nasa) return;
-      const s = organs[i];
-      limits.push({ organ: o.label, d30: s.max30, d30Limit: o.nasa[0], year: s.maxYear, yearLimit: o.nasa[1], career: s.gyEq * 1e3, careerLimit: o.nasa[2] });
+      const s = organs[i], abs = i === BRAIN; // the brain row of the standard is in absorbed mGy, the others in mGy-Eq
+      limits.push({ organ: o.label, unit: abs ? 'mGy' : 'mGy-Eq', d30: abs ? window(brainDaily, 30) * 1e3 : s.max30, d30Limit: o.nasa[0],
+        year: abs ? window(brainDaily, 365) * 1e3 : s.maxYear, yearLimit: o.nasa[1], career: (abs ? s.doseGy : s.gyEq) * 1e3, careerLimit: o.nasa[2] });
     });
     const reid = crew.map((c) => reidOf(p, E, c.cancer));
     return {
@@ -914,11 +976,11 @@
   function lateEffects(p, env, runs, seed0, basis) { return lateSummary(p, lateSamples(p, env, runs, seed0), basis); }
 
   return {
-    DEFAULTS, ORGANS, SPECIES, MATERIALS, LUNAR_SOILS, CRUISE_SHIELDS, CRUISE_COVER, CRUISE_MODULE, shieldGeometry, GROUPS, PHI_GRID, RAD_CRUISE, RAD_SURFACE, BODY_AREA, LATE,
+    DEFAULTS, ORGANS, SPECIES, MATERIALS, LUNAR_SOILS, CRUISE_SHIELDS, CRUISE_COVER, CRUISE_MODULE, shieldGeometry, GROUPS, PHI_GRID, R0_GRID, RAD_CRUISE, RAD_SURFACE, BODY_AREA, LATE,
     lateSamples, lateSummary, lateEffects, competing,
-    buildEnvironment, simulate, monteCarlo, findWindow, gcrEffRate, reidOf, buildMission, planetState, elements, lambert, leg,
+    buildEnvironment, simulate, monteCarlo, findWindow, gcrEffRate, sepEffDose, reidOf, buildMission, planetState, elements, lambert, leg,
     activity, phiAt, yearOf, dayFromISO, isoFromDay,
     // exposed for checks and for anyone who wants to poke at the physics
-    physics: { T, stopping, tables, march, tally, yields: YIELD, gcrSpectrum, sepSpectrum, organTallies, surfaceTallies, calibration, lambda, applyCal, fields: { DL, DH, HL, HH, GL, GH, DZ10, FLU, LET10, LET100, SRC, SD, SH, SPD, SPH, SPF } },
+    physics: { T, stopping, tables, march, tally, yields: YIELD, gcrSpectrum, sepSpectrum, organTallies, surfaceTallies, refineSun, refineStorms, calibration, lambda, applyCal, fields: { DL, DH, HL, HH, GL, GH, DZ10, FLU, LET10, LET100, SRC, SD, SH, SPD, SPH, SPF } },
   };
 });
