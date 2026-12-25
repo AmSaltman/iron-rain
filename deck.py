@@ -304,7 +304,7 @@ pw = 7.2
 picture(s, buf, M, 1.95, pw, pw / ar, 'Particles view: a periodic table from hydrogen to nickel coloured by biological dose, with iron selected, and a bar showing which particles deliver the dose.')
 text(s, M, 1.95 + pw / ar + 0.12, pw, 0.25, 'Particles view: periodic table, biological dose per element', size=10, color=DIM)
 rows = [('28', 'elements carried one by one, with measured abundances (Mewaldt 1988)', INK),
-        (f'1 in {round(1 / N["feShare"] / 1000):,}K', 'particles reaching the body is iron, forged in supernovae', FE),
+        (f'1 in {round(1 / N["feShare"] / 1000):,}K', 'particles reaching bone marrow is iron, forged in supernovae', FE),
         ('676×', 'denser ionisation than a proton at the same speed (26²)', FE),
         ('+20 ions', 'protons plus helium to nickel in solar storms (JPL statistics)', INK)]
 for i, (b, l, c) in enumerate(rows):

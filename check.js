@@ -78,6 +78,11 @@ check('share of dose from secondary radiation (fitted term)', secShare, 0.3, 0.9
 check('share of dose from iron nuclei', feShare, 0.005, 0.2);
 const mc = S.monteCarlo(S.DEFAULTS, env, 300);
 check('Monte Carlo: P(acute death per crew member)', mc.pDeathPerCrew, 0, 0.01);
+{ // the 5%/Sv coefficient is a population mean, so personal cancer factors must average 1 (a plain exp(0.3 x) averages 1.046)
+  let s = 0, k = 0; const p1 = Object.assign({}, S.DEFAULTS, { tofOut: 1, stayDays: 1, tofBack: 1, crew: 5000 }), e1 = S.buildEnvironment(p1);
+  for (let i = 0; i < 10; i++) for (const q of S.simulate(p1, e1, 50 + i, false).crew) { s += q.cancer; k++; }
+  check('personal cancer factor averages one', s / k, 0.99, 1.01);
+}
 
 console.log('\n-- late effects vs Cucinotta et al. 2013 PLOS ONE Table 1 (940-day Mars mission, age 45: cancer 2.75/3.56%, circulatory 1.62/1.55%, combined 4.28/4.98% REID, M/F) --');
 const L = S.LATE, lsmp = S.lateSamples(S.DEFAULTS, env, 300), late = S.lateSummary(S.DEFAULTS, lsmp, 'gyEq'), lateGy = S.lateSummary(S.DEFAULTS, lsmp, 'gy');
@@ -91,8 +96,10 @@ check('...absorbed Gy is the lower bound', lateGy.reidCirc.mean / late.reidCirc.
 check('combined REID, % (ref 4.28-4.98)', 100 * late.reidTotal.mean, 2.5, 9);
 check('heart Gy-Eq, median', late.heart.p50, 0.3, 0.8);
 check('P(lens above 0.5 Gy cataract threshold), Gy-Eq', late.pCataract, 0.05, 0.8);
-check('mean life lost per crew member (years; ~0.74)', late.yll.mean, 0.3, 1.5);
+check('mean life lost per crew member (years; ~0.70)', late.yll.mean, 0.3, 1.5);
 check('lottery adds to one', late.lottery.none + late.lottery.cancer + late.lottery.circ + late.lottery.acute, 0.999, 1.001);
+check('...and its radiation deaths equal the combined REID (ratio)', (late.lottery.cancer + late.lottery.circ) / late.reidTotal.mean, 0.999, 1.001);
+{ const x = S.competing(0.9, 0.8); check('nobody dies twice: two high risks still add to 1 - (1-a)(1-b)', x.cancer + x.circ, 0.98 - 1e-9, 0.98 + 1e-9); }
 
 // ---------- cruise shield (lunar ice / regolith tethered outside the module) ----------
 console.log('\n-- cruise shield --');

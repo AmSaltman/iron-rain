@@ -656,6 +656,7 @@
     return { u, normal, poisson };
   }
 
+  const CANCER_SPREAD = 0.3; // person-to-person spread of cancer sensitivity (sigma of ln c); model assumption
   /** Lifetime risk of radiation-induced fatal cancer for an effective dose in Sv (linear at low dose, saturating). */
   const reidOf = (p, sv, personal) => 1 - Math.exp(-p.cancerRiskPerSv * sv * (personal || 1));
 
@@ -665,7 +666,9 @@
     const m = env.mission, n = m.nDays, rng = rngFrom(seed == null ? p.seed : seed);
     const crewN = Math.max(1, Math.round(p.crew));
     const crew = [];
-    for (let c = 0; c < crewN; c++) crew.push({ sens: Math.exp(0.15 * rng.normal()), cancer: Math.exp(0.3 * rng.normal()), lethal: p.ld50 * Math.exp(p.ldSigma * rng.normal()), deadDay: -1, peakFrac: 0 });
+    // sens and lethal are lognormal around a median (LD50 is a median). The 5% per Sv cancer coefficient is a population
+    // mean, so the cancer factor must average 1: exp(s x) alone averages exp(s^2 / 2), 4.6% too high at s = CANCER_SPREAD.
+    for (let c = 0; c < crewN; c++) crew.push({ sens: Math.exp(0.15 * rng.normal()), cancer: Math.exp(CANCER_SPREAD * rng.normal() - CANCER_SPREAD ** 2 / 2), lethal: p.ld50 * Math.exp(p.ldSigma * rng.normal()), deadDay: -1, peakFrac: 0 });
     const fail = ORGANS.map((o, i) => (i === MARROW ? p.ld50 : o.fail));
     const decay = ORGANS.map((o) => (isFinite(o.tau) ? Math.exp(-1 / (o.tau * p.repairScale)) : 1));
     const cumD = new Float64Array(NO), cumH = new Float64Array(NO), cumG = new Float64Array(NO), inj = new Float64Array(NO), peakInj = new Float64Array(NO);
@@ -866,6 +869,14 @@
     return out;
   }
 
+  /** Share of people who die of each of two competing causes, given the risk of each on its own. Nobody dies twice: a risk
+   *  R is a cumulative hazard h = -ln(1 - R), the hazards add, and the deaths split in proportion to them (this assumes
+   *  both hazards run over the same years of life). cancer + circ + none = 1, and cancer + circ = 1 - (1 - Rc)(1 - Rr). */
+  function competing(cancer, circ) {
+    const hz = (r) => -Math.log(1 - Math.min(r, 1 - 1e-12)), a = hz(cancer), b = hz(circ), any = 1 - Math.exp(-a - b);
+    return a + b > 0 ? { cancer: (any * a) / (a + b), circ: (any * b) / (a + b), none: 1 - any } : { cancer: 0, circ: 0, none: 1 };
+  }
+
   /** Turn per-run samples into lifetime risks. basis 'gyEq' (RBE-weighted, central) or 'gy' (absorbed, lower bound). */
   function lateSummary(p, smp, basis) {
     const L = LATE, n = smp.effSv.length, eq = basis !== 'gy';
@@ -876,7 +887,8 @@
     const qs = (a) => { const s = a.slice().sort((x, y) => x - y), q = (f) => s[Math.min(s.length - 1, Math.floor(f * s.length))]; return { p05: q(0.05), p50: q(0.5), p95: q(0.95), mean: mean(a) }; };
     const reidCirc = heart.map((d) => circ(d)), pAcute = mean(smp.deathFrac);
     const both = smp.reidCancer.map((c, i) => 1 - (1 - c) * (1 - reidCirc[i]));
-    const yll = smp.reidCancer.map((c, i) => smp.deathFrac[i] * L.lifeLeft45 + (1 - smp.deathFrac[i]) * (c * L.yllCancer + reidCirc[i] * L.yllCirc));
+    const split = smp.reidCancer.map((c, i) => competing(c, reidCirc[i])), late = (k) => mean(split.map((x, i) => (1 - smp.deathFrac[i]) * x[k]));
+    const yll = split.map((x, i) => smp.deathFrac[i] * L.lifeLeft45 + (1 - smp.deathFrac[i]) * (x.cancer * L.yllCancer + x.circ * L.yllCirc));
     const D = mean(heart), rr = (e) => [1 + e[0] * D, 1 + e[1] * D, 1 + e[2] * D];
     const U = p.cancerUncertainty || 1, rc = mean(smp.reidCancer), rcirc = mean(reidCirc);
     return {
@@ -893,8 +905,8 @@
       reidTotal: qs(both),
       yll: qs(yll), monthsLost: mean(yll) * 12,
       rrIhd: rr(L.err.ihd), rrStroke: rr(L.err.stroke), rrNonIhd: rr(L.err.nonIhd), rrOther: rr(L.err.other),
-      // per crew member, the lifetime "lottery": which way radiation ends a life, if it does (competing risks small)
-      lottery: { acute: pAcute, cancer: (1 - pAcute) * rc, circ: (1 - pAcute) * rcirc, none: Math.max(0, 1 - pAcute - (1 - pAcute) * (rc + rcirc)) },
+      // per crew member, the lifetime "lottery": which way radiation ends a life, if it does
+      lottery: { acute: pAcute, cancer: late('cancer'), circ: late('circ'), none: late('none') },
     };
   }
 
@@ -903,7 +915,7 @@
 
   return {
     DEFAULTS, ORGANS, SPECIES, MATERIALS, LUNAR_SOILS, CRUISE_SHIELDS, CRUISE_COVER, CRUISE_MODULE, shieldGeometry, GROUPS, PHI_GRID, RAD_CRUISE, RAD_SURFACE, BODY_AREA, LATE,
-    lateSamples, lateSummary, lateEffects,
+    lateSamples, lateSummary, lateEffects, competing,
     buildEnvironment, simulate, monteCarlo, findWindow, gcrEffRate, reidOf, buildMission, planetState, elements, lambert, leg,
     activity, phiAt, yearOf, dayFromISO, isoFromDay,
     // exposed for checks and for anyone who wants to poke at the physics
