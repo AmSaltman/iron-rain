@@ -2130,6 +2130,7 @@ select option{background:#232324}
       ['§Solar level and storm hardness', '§Interpolated', `§Transport is solved at 8 solar levels and 6 storm spectra, then interpolated: a cubic through ln(dose) at the four nearest points, against the solar level or against 1/<i>P</i><sub>0</sub>. At 700 MV the cosmic-ray table gives ${interp.toFixed(3)} mSv/day and a direct calculation ${direct.toFixed(3)}, ${Math.abs(100 * (interp / direct - 1)).toFixed(2)}% apart. For a storm at <i>P</i><sub>0</sub> = 50 MV, seen from the shelter, they are ${Math.abs(100 * sepErr).toFixed(2)}% apart`],
       ['§Biological thresholds, quality factors, LD50, cancer coefficient', '§Assumed', '§Entered as settings, not derived. First-effect thresholds: ICRP 118. Quality factor: ICRP 60. 5% per Sv and LD50: ICRP 103. Limits: NASA-STD-3001. Organ failure doses and repair times are illustrative and have no source (section 6.1)'],
     ], 'Table 1. Status of each part of the calculation.');
+    h += '<p><b>Review.</b> The mathematics and the rest of this paper were reviewed by four AI models: Claude Opus 5.6 (Anthropic) on its extra-high setting, and Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google) on their high settings. This was not a human peer review.</p>';
 
     h += `<h3>2 · The radiation field</h3><h4>2.1 Between the stars</h4><p>All elements share one spectral shape in rigidity <i>P</i> (momentum per unit charge, in GV), the local interstellar proton spectrum of Burger et al. 2000 in the form given by Usoskin et al. 2005 (their equation 2), in particles per m² s sr GeV per nucleon:</p>`;
     h += eq(`<i>J</i><sub>LIS</sub>(<i>P</i>) = ${fr('1.9×10<sup>4</sup> <i>P</i><sup> −2.78</sup>', '1 + 0.4866 <i>P</i><sup> −2.51</sup>')}`);
@@ -2369,7 +2370,8 @@ select option{background:#232324}
         <tr><td>Curiosity Mars surface, mGy/d · mSv/d</td><td class="m">0.21 · 0.64</td><td class="m">${V.surfD.toFixed(2)} · ${V.surfH.toFixed(2)}</td><td class="m ok">no</td></tr>
         <tr><td>Iron hits per nucleus per year</td><td class="m">0.0099</td><td class="m">${V.hits[5].toFixed(4)}</td><td class="m dim">scale</td></tr>
         <tr><td>Proton range in water, 100 MeV, g/cm²</td><td class="m">7.72</td><td class="m">${V.r100.toFixed(2)}</td><td class="m ok">no</td></tr></tbody></table>`)}
-        ${pan(`<div class="eb">Paper view</div><div class="n m">26 equations</div><p class="tx" style="margin:.6em 0 1.4em">each followed by its solved numbers, plus tables for every element, organ and crew member.</p><button class="btn" data-go="paper">Open the Paper view</button>`)}</div>`);
+        ${pan(`<div class="eb">Paper view</div><div class="n m">26 equations</div><p class="tx" style="margin:.6em 0 1.4em">each followed by its solved numbers, plus tables for every element, organ and crew member.</p><button class="btn" data-go="paper">Open the Paper view</button>`)}</div>
+      <div class="lb" style="margin-top:1.1em">Mathematics and paper reviewed by four AI models, not by human peer review: Claude Opus 5.6 (Anthropic) on its extra-high setting, and Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google) on their high settings</div>`);
 
     // 5 mission
     add('04 · The mission', `${n} days${m.round && m.stay > m.tofOut + m.tofBack ? ', most of them on Mars' : ''}`, `<div style="display:flex;justify-content:space-between;margin-top:2.6em" class="mono dim"><span style="font-size:1.15em">${P.departure}</span><span style="font-size:1.15em">${S.isoFromDay(m.d0 + n)}</span></div>

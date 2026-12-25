@@ -456,6 +456,8 @@ buf, ar = shot('paper', (145, 135, 1095, 700))
 ph_ = 2.95
 picture(s, buf, 8.0, ty, ph_ * ar, ph_, 'Paper view: a research-paper write-up with the abstract and a table of what is calculated, fitted and assumed.')
 text(s, 8.0, ty + ph_ + 0.1, 4.8, 0.25, 'Paper view: 26 equations, each solved live', size=10, color=DIM)
+text(s, tx, ty + ph_ + 0.1, tw_, 0.4, 'Mathematics and paper reviewed by four AI models, not by human peers: Claude Opus 5.6 (Anthropic) on extra-high; '
+     'Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google) on high settings', size=9, color=MUTE, line=1.1)
 
 # ---------- 5 · the mission ----------
 s = new_slide('04 · The mission', f'{N["nDays"]} days, most of them on Mars',
