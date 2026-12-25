@@ -209,7 +209,7 @@ def limit_figures(share):
 
 
 def svg_picture(slide, x, y, w, alt, svg):
-    """Redraw simple SVG (path with absolute M L H V C Z, rect, circle, ellipse, text) as one group of native shapes."""
+    """Redraw simple SVG (image, path with absolute M L H V C Z, rect, circle, ellipse, text) as one group of native shapes."""
     k = w / 294
     grp = slide.shapes.add_group_shape()
     grp._element.nvGrpSpPr.cNvPr.set('descr', alt)
@@ -275,6 +275,9 @@ def svg_picture(slide, x, y, w, alt, svg):
 
     for e in etree.fromstring(f'<svg>{svg}</svg>'):
         g = lambda name: float(e.get(name, 0))
+        if e.tag == 'image':
+            SH.add_picture(os.path.join(HERE, e.get('href')), *at(g('x'), g('y')), Inches(g('width') * k), Inches(g('height') * k))
+            continue
         if e.tag == 'path':
             sh = path(e.get('d'))
         elif e.tag == 'rect':
@@ -287,8 +290,10 @@ def svg_picture(slide, x, y, w, alt, svg):
             sh = SH.add_shape(MSO_SHAPE.OVAL, *at(g('cx') - rx, g('cy') - ry), Inches(2 * rx * k), Inches(2 * ry * k))
         elif e.tag == 'text':
             size = g('font-size') * k * 72 * 0.95; tw, th = 2.4, size / 72 * 1.2
-            text(grp, x + g('x') * k - tw / 2, y + g('y') * k - th * 0.8, tw, th, e.text, size=round(size, 1),
-                 color=e.get('fill')[1:].upper(), align='c', bold='600' in e.get('style', ''))
+            anchor = e.get('text-anchor')
+            left = x + g('x') * k - {'start': 0, 'middle': tw / 2, 'end': tw}[anchor]
+            text(grp, left, y + g('y') * k - th * 0.8, tw, th, e.text, size=round(size, 1), color=e.get('fill')[1:].upper(),
+                 align={'start': 'l', 'middle': 'c', 'end': 'r'}[anchor], bold='600' in e.get('style', ''))
             continue
         else:
             raise ValueError(f'<{e.tag}> is not supported')
@@ -731,7 +736,7 @@ lim = [('Secondaries fitted', 'The 84% share is fitted to Curiosity, not transpo
        ('Not medical clearance', 'A physics argument about odds. Check limits against NASA-STD-3001.')]
 cw, chh = (W - 2 * M - 2 * 0.2) / 3, 2.56
 ph = cw * 118 / 294
-for i, ((t, b), (alt, svg)) in enumerate(zip(lim, limit_figures(pc(N['mix'][0][1] / N['E'], 0)))):
+for i, ((t, b), (alt, svg)) in enumerate(zip(lim, limit_figures(N['mix'][0][1] / N['E']))):
     x, y = M + (i % 3) * (cw + 0.2), 1.6 + (i // 3) * (chh + 0.16)
     panel(s, x, y, cw, chh)
     svg_picture(s, x, y, cw, alt, svg)

@@ -8,6 +8,12 @@ const deckLink = 'href="iron-rain-deck.pptx"';
 const html = fs.readFileSync(here('index.html'), 'utf8');
 if (!html.includes(tag)) throw new Error('index.html no longer contains ' + tag);
 let out = html.replace(tag, () => '<script>\n' + fs.readFileSync(here('sim-core.js'), 'utf8') + '</script>');
+// The Limits slide's illustrations are built from their name in limitFigures(): give each its data: URL instead.
+const artHref = 'href="limits/${name}.jpg"';
+if (!out.includes(artHref)) throw new Error('index.html no longer contains ' + artHref);
+const art = {};
+for (const f of fs.readdirSync(here('limits')).filter((f) => f.endsWith('.jpg'))) art[f.slice(0, -4)] = 'data:image/jpeg;base64,' + fs.readFileSync(here('limits/' + f)).toString('base64');
+out = out.replace(artHref, () => `href="\${(${JSON.stringify(art)})[name]}"`);
 let deckNote = 'deck not found, download link stays relative';
 if (fs.existsSync(here('iron-rain-deck.pptx'))) {
   if (!out.includes(deckLink)) throw new Error('index.html no longer contains ' + deckLink);
