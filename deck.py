@@ -353,7 +353,7 @@ for i, (a, b, c, d, col) in enumerate(rowsv):
 buf, ar = shot('paper', (145, 135, 1095, 700))
 ph_ = 2.95
 picture(s, buf, 8.0, ty, ph_ * ar, ph_, 'Paper view: a research-paper write-up with the abstract and a table of what is calculated, fitted and assumed.')
-text(s, 8.0, ty + ph_ + 0.1, 4.8, 0.25, 'Paper view: 30 equations, each solved live', size=10, color=DIM)
+text(s, 8.0, ty + ph_ + 0.1, 4.8, 0.25, 'Paper view: 26 equations, each solved live', size=10, color=DIM)
 
 # ---------- 5 · the mission ----------
 s = new_slide('04 · The mission', f'{N["nDays"]} days, most of them on Mars',
