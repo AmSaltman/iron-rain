@@ -440,7 +440,7 @@ hdr = ['Check', 'Measured', 'Model', 'Fitted?']
 cols = [3.0, 1.35, 1.35, 0.9]
 rowsv = [('Curiosity cruise, mGy/d · mSv/d', '0.48 · 1.84', '0.48 · 1.84', 'yes', MUTE),
          ('Curiosity Mars surface, mGy/d · mSv/d', '0.21 · 0.64', '0.22 · 0.70', 'no', GREEN),
-         ('Iron hits per nucleus per year', '0.0099', '0.0096', 'scale', MUTE),
+         ('Iron hits per nucleus per year', '0.0099', '0.0097', 'scale', MUTE),
          ('Proton range in water, 100 MeV', '7.72 g/cm²', '7.72 g/cm²', 'no', GREEN)]
 x0 = tx + 0.25
 for j, hname in enumerate(hdr):
